@@ -18,4 +18,4 @@
 
 ### 在 Obsidian 预览文章
 
-博客和 Obsidian 共用 `@heliannuuthus/npm`。源码和插件安装步骤见 [heliannuuthus/npm](https://github.com/heliannuuthus/npm#构建-obsidian-插件)。
+博客和 Obsidian 共用 `@heliannuuthus/unified`。Obsidian 预览插件可直接运行 `npx @heliannuuthus/obsidian` 安装，详见 [heliannuuthus/npm](https://github.com/heliannuuthus/npm)。
