@@ -1,7 +1,7 @@
 import fs from "fs";
 import yaml from "js-yaml";
 import path from "path";
-import { readGlossary, type Term } from "@heliannuuthus/npm/glossary";
+import { readGlossary, type Term } from "@heliannuuthus/unified/glossary";
 
 const ROOT = path.join(/* turbopackIgnore: true */ process.cwd());
 

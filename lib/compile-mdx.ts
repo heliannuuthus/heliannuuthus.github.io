@@ -1,6 +1,6 @@
-import { createMarkdownProcessor } from "@heliannuuthus/npm";
-import { rehypeProseClasses } from "@heliannuuthus/npm/rehype-prose-classes";
-import { remarkMermaid } from "@heliannuuthus/npm/remark-mermaid";
+import { createMarkdownProcessor } from "@heliannuuthus/unified";
+import { rehypeProseClasses } from "@heliannuuthus/unified/rehype-prose-classes";
+import { remarkMermaid } from "@heliannuuthus/unified/remark-mermaid";
 import rehypeKatex from "rehype-katex";
 import rehypePrettyCode from "rehype-pretty-code";
 import rehypeStringify from "rehype-stringify";

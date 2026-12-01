@@ -3,7 +3,7 @@ import fs from "fs";
 import matter from "gray-matter";
 import yaml from "js-yaml";
 import path from "path";
-import { cleanMarkdownBody, getMarkdownImports, inlineMarkdownImports } from "@heliannuuthus/npm/source";
+import { cleanMarkdownBody, getMarkdownImports, inlineMarkdownImports } from "@heliannuuthus/unified/source";
 import { stripMarkdown } from "./strip-markdown.mjs";
 
 const ROOT = path.join(/* turbopackIgnore: true */ process.cwd());

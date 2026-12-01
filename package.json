@@ -11,7 +11,7 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@heliannuuthus/npm": "github:heliannuuthus/npm#84297c29a8a87b86d2c237690036f0b3562c1c36",
+    "@heliannuuthus/unified": "^1.0.1",
     "@heroui/react": "^3.0.1",
     "@heroui/styles": "^3.0.1",
     "@react-three/drei": "^10.7.7",

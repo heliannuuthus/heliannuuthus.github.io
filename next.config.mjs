@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: "export",
-  transpilePackages: ["@heliannuuthus/npm"],
+  transpilePackages: ["@heliannuuthus/unified"],
   images: {
     unoptimized: true
   },
