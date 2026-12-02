@@ -4,6 +4,7 @@ import { remarkMermaid } from "@heliannuuthus/unified/remark-mermaid";
 import rehypeKatex from "rehype-katex";
 import rehypePrettyCode from "rehype-pretty-code";
 import rehypeStringify from "rehype-stringify";
+import { stripMarkdown } from "./strip-markdown.mjs";
 import { getTermBySlug } from "./terms";
 
 export interface CompileOptions {
@@ -16,7 +17,14 @@ export async function compileToHtml(
 ): Promise<string> {
   const result = await createMarkdownProcessor({
     source: options.source,
-    resolveTerm: getTermBySlug,
+    resolveTerm: (slug) => {
+      const term = getTermBySlug(slug);
+      if (!term) return undefined;
+      return {
+        title: term.title,
+        definition: term.definition ? stripMarkdown(term.definition) : ""
+      };
+    },
     mermaid: remarkMermaid
   })
     .use(rehypeKatex, { strict: "ignore" })

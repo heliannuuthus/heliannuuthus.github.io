@@ -29,15 +29,15 @@ export default function GlassCard({
       }
       footer={footer}
       className={cn(
-        "surface rounded-[20px] gap-0 py-0",
+        "surface rounded-[20px] gap-0 py-0 text-base",
         hoverable &&
           "hover:surface-raised hover:-translate-y-0.5 transition-all duration-500 ease-[cubic-bezier(.23,1,.32,1)]",
         className
       )}
       classNames={{
-        header: "px-7 pt-6 pb-0",
+        header: "px-7 pt-6 pb-0 border-b-0",
         content: "px-7 py-6",
-        footer: "px-7 pb-6 pt-0"
+        footer: "px-7 pb-6 pt-0 border-t-0"
       }}
     >
       {children}

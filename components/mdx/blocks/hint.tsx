@@ -9,7 +9,10 @@ interface HintProps {
 
 export default function Hint({ title, children }: HintProps) {
   const trigger = (
-    <span className="text-sky-500 dark:text-sky-400 border-b border-dashed border-sky-400/40 dark:border-sky-400/40 cursor-help">
+    <span
+      tabIndex={title ? 0 : undefined}
+      className="border-b border-dashed border-default-400 cursor-help text-default-700 dark:text-default-300"
+    >
       {children}
     </span>
   );
@@ -19,9 +22,11 @@ export default function Hint({ title, children }: HintProps) {
   return (
     <Tooltip
       delay={0}
+      side="top"
+      sideOffset={6}
       trigger={trigger}
       content={title}
-      classNames={{ content: "max-w-60 text-sm leading-relaxed" }}
+      classNames={{ content: "max-w-64 text-xs leading-relaxed" }}
     />
   );
 }

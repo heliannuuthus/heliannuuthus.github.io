@@ -10,9 +10,31 @@ let cached: Term[] | null = null;
 export const getAllTerms = (): Term[] => {
   if (cached) return cached;
 
-  const terms = readGlossary(path.join(ROOT, "terminologies"));
-  cached = terms;
-  return terms;
+  const rawTerms = readGlossary(path.join(ROOT, "terminologies"));
+  const merged = new Map<string, Term>();
+
+  for (const term of rawTerms) {
+    const existing = merged.get(term.slug);
+    if (!existing) {
+      merged.set(term.slug, term);
+      continue;
+    }
+
+    const aliases = Array.from(
+      new Set([...(existing.aliases ?? []), ...(term.aliases ?? [])])
+    );
+
+    merged.set(term.slug, {
+      ...existing,
+      ...term,
+      definition: existing.definition || term.definition,
+      content: existing.content || term.content,
+      aliases: aliases.length > 0 ? aliases : undefined
+    });
+  }
+
+  cached = Array.from(merged.values());
+  return cached;
 };
 
 let slugIndex: Map<string, Term> | null = null;

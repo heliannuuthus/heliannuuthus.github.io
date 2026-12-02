@@ -44,7 +44,7 @@ export default async function EssayDetailPage({ params }: Props) {
       <header className="flex flex-col gap-4">
         <Link
           href="/essay"
-          className="text-sm text-default-400 hover:text-accent transition-colors w-fit"
+          className="text-sm text-zinc-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors w-fit"
         >
           &larr; 返回随笔
         </Link>

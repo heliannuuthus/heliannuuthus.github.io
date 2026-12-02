@@ -35,7 +35,7 @@ export default function PostCard({ post, authors, basePath }: PostCardProps) {
         <Card
           variant="ghost"
           className={cn(
-            "surface rounded-2xl px-6 py-5 gap-0 transition-all duration-500 ease-[cubic-bezier(.23,1,.32,1)] group-hover:surface-raised group-hover:-translate-y-0.5",
+            "surface rounded-2xl px-6 py-5 gap-0 text-base transition-all duration-500 ease-[cubic-bezier(.23,1,.32,1)] group-hover:surface-raised group-hover:-translate-y-0.5",
             post.draft && "border-l-[3px] border-dashed border-amber-400/60 dark:border-amber-500/40 opacity-75 group-hover:opacity-100"
           )}
           classNames={{ content: "flex flex-col gap-3 p-0" }}
@@ -51,7 +51,7 @@ export default function PostCard({ post, authors, basePath }: PostCardProps) {
 
             {post.description && (
               <ScrollArea
-                className="max-h-[2.75rem] [mask-image:linear-gradient(to_bottom,black_65%,transparent)]"
+                className="[&>[data-slot=scroll-area-viewport]]:max-h-[2.75rem] [&>[data-slot=scroll-area-viewport][data-overflow-y-end]]:[mask-image:linear-gradient(to_bottom,black_65%,transparent)]"
                 scrollbar={{ visibility: "hidden" }}
               >
                 <p className="text-[13.5px] leading-relaxed text-zinc-500 dark:text-zinc-400">

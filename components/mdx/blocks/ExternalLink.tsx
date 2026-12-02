@@ -1,29 +1,22 @@
 "use client";
 
-import React from "react";
-import { Tooltip } from "@heliannuuthus/ui";
+import { Popover } from "@heliannuuthus/ui";
 import { ArrowUpRight, Globe } from "lucide-react";
 import { useState } from "react";
-import {
-  parseUrl,
-  faviconUrl,
-  thumbnailUrl
-} from "@/lib/external-link";
+
+import { faviconUrl, parseUrl, thumbnailUrl } from "@/lib/external-link";
 
 interface ExternalLinkProps {
   href: string;
+  disablePreview?: boolean;
   children?: React.ReactNode;
 }
 
-function hasNestedElements(children: React.ReactNode): boolean {
-  let found = false;
-  React.Children.forEach(children, (child) => {
-    if (React.isValidElement(child)) found = true;
-  });
-  return found;
-}
-
-export default function ExternalLink({ href, children }: ExternalLinkProps) {
+export default function ExternalLink({
+  href,
+  disablePreview = false,
+  children
+}: ExternalLinkProps) {
   const [faviconError, setFaviconError] = useState(false);
   const [thumbError, setThumbError] = useState(false);
   const [thumbLoaded, setThumbLoaded] = useState(false);
@@ -41,23 +34,26 @@ export default function ExternalLink({ href, children }: ExternalLinkProps) {
       className="inline-flex items-baseline gap-0.5 text-sky-600 dark:text-sky-400 hover:text-sky-700 dark:hover:text-sky-300 hover:underline underline-offset-4 text-[1em]"
     >
       {children}
-      <ArrowUpRight className="inline w-3.5 h-3.5 self-center shrink-0" />
+      <ArrowUpRight className="inline w-3.5 h-3.5 self-center shrink-0 opacity-70" />
     </a>
   );
 
-  if (!parsed || hasNestedElements(children)) return trigger;
+  if (!parsed || disablePreview) return trigger;
 
   return (
-    <Tooltip
-      delay={0}
+    <Popover
+      triggerMode="hover"
+      delay={120}
+      closeDelay={150}
       side="bottom"
       sideOffset={8}
       classNames={{
-        content: "p-0 bg-transparent border-none shadow-none rounded-2xl max-w-none"
+        content:
+          "w-72 gap-0 p-0 rounded-2xl overflow-hidden bg-white/98 dark:bg-zinc-900/98 backdrop-blur-2xl shadow-xl ring-1 ring-black/5 dark:ring-white/10"
       }}
       trigger={trigger}
       content={
-        <div className="w-72 surface-overlay rounded-2xl overflow-hidden">
+        <div className="w-72 overflow-hidden">
           <div className="relative h-36 bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
             {!thumbError ? (
               <>

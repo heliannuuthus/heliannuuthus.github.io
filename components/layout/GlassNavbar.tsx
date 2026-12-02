@@ -20,38 +20,49 @@ const navItems = [
   { label: "Terms", href: "/terms" }
 ];
 
-function useScrolled(downAt = 8, upAt = 2) {
-  const [scrolled, setScrolled] = useState(false);
-  const ref = useRef(false);
+function useDockProgress(navRef: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
-    const onScroll = () => {
+    let raf = 0;
+
+    const update = () => {
+      raf = 0;
+      const nav = navRef.current;
+      if (!nav) return;
       const y = window.scrollY;
-      const next = ref.current ? y > upAt : y > downAt;
-      if (next !== ref.current) {
-        ref.current = next;
-        setScrolled(next);
+      // mt-3 = 12px: capsule naturally reaches y=0 at scrollY=12, then softly flattens top corners over 10..28px
+      const progress = Math.min(1, Math.max(0, (y - 10) / 18));
+      nav.style.setProperty("--dock", progress.toFixed(3));
+      if (progress > 0.35) {
+        nav.dataset.docked = "true";
+      } else {
+        delete nav.dataset.docked;
       }
     };
-    onScroll();
+
+    const onScroll = () => {
+      if (raf === 0) raf = requestAnimationFrame(update);
+    };
+
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [downAt, upAt]);
-  return scrolled;
+    return () => {
+      if (raf !== 0) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [navRef]);
 }
 
 export default function GlassNavbar() {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const scrolled = useScrolled();
 
-  const headerRef = useRef<HTMLElement>(null);
   const navRef = useRef<HTMLElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  useDockProgress(navRef);
   const logoRef = useRef<HTMLAnchorElement>(null);
   const tabRefs = useRef<Map<string, HTMLLIElement>>(new Map());
   const [indicator, setIndicator] = useState({ left: 0, width: 0, top: 0, height: 0 });
   const [indicatorReady, setIndicatorReady] = useState(false);
-  const [shellMorphing, setShellMorphing] = useState(false);
-  const scrolledPrevMorphRef = useRef<boolean | undefined>(undefined);
 
   const isHome = pathname === "/";
   const activeHref = navItems.find((item) =>
@@ -96,53 +107,9 @@ export default function GlassNavbar() {
     measureIndicator();
   }, [measureIndicator]);
 
-  useLayoutEffect(() => {
-    if (scrolledPrevMorphRef.current === undefined) {
-      scrolledPrevMorphRef.current = scrolled;
-      return;
-    }
-    if (scrolledPrevMorphRef.current === scrolled) return;
-    scrolledPrevMorphRef.current = scrolled;
-
-    setShellMorphing(true);
-    let raf = 0;
-    let alive = true;
-    const tick = () => {
-      if (!alive) return;
-      measureIndicator();
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-
-    const finish = () => {
-      if (!alive) return;
-      alive = false;
-      cancelAnimationFrame(raf);
-      setShellMorphing(false);
-      measureIndicator();
-    };
-
-    const t = window.setTimeout(finish, 720);
-    return () => {
-      alive = false;
-      cancelAnimationFrame(raf);
-      clearTimeout(t);
-    };
-  }, [scrolled, measureIndicator]);
-
   useEffect(() => {
     window.addEventListener("resize", measureIndicator);
     return () => window.removeEventListener("resize", measureIndicator);
-  }, [measureIndicator]);
-
-  useEffect(() => {
-    const nav = navRef.current;
-    if (!nav) return;
-    const onTransitionEnd = (e: TransitionEvent) => {
-      if (e.target === nav) measureIndicator();
-    };
-    nav.addEventListener("transitionend", onTransitionEnd);
-    return () => nav.removeEventListener("transitionend", onTransitionEnd);
   }, [measureIndicator]);
 
   useEffect(() => {
@@ -161,19 +128,29 @@ export default function GlassNavbar() {
   );
 
   return (
-    <div
-      className={cn(
-        "sticky z-40 w-full transition-all duration-[640ms] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none",
-        scrolled ? "top-0 pt-0" : "top-0 pt-3"
-      )}
-    >
+    <div className="sticky top-0 z-40 mt-3 w-full px-4 sm:px-6 pointer-events-none">
       <nav
         ref={navRef}
+        style={{
+          borderTopLeftRadius: isMenuOpen
+            ? "24px"
+            : "calc((1 - var(--dock, 0)) * 28px)",
+          borderTopRightRadius: isMenuOpen
+            ? "24px"
+            : "calc((1 - var(--dock, 0)) * 28px)",
+          borderBottomLeftRadius: isMenuOpen
+            ? "24px"
+            : "calc(28px - var(--dock, 0) * 4px)",
+          borderBottomRightRadius: isMenuOpen
+            ? "24px"
+            : "calc(28px - var(--dock, 0) * 4px)"
+        }}
         className={cn(
-          "mx-auto bg-white/72 dark:bg-zinc-900/72 backdrop-saturate-[1.8] backdrop-blur-xl transition-all duration-[640ms] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none",
-          scrolled
-            ? "w-full max-w-full rounded-none shadow-[0_0.5px_0_rgba(0,0,0,0.06)] dark:shadow-[0_0.5px_0_rgba(255,255,255,0.06)]"
-            : "w-full max-w-3xl rounded-full shadow-[0_2px_12px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.3),0_0_0_0.5px_rgba(255,255,255,0.06)]"
+          "pointer-events-auto mx-auto w-full max-w-3xl backdrop-saturate-[1.8] backdrop-blur-xl",
+          "bg-white/74 dark:bg-zinc-900/74 data-[docked=true]:bg-white/90 dark:data-[docked=true]:bg-zinc-900/88",
+          "shadow-[0_2px_12px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.28),0_0_0_0.5px_rgba(255,255,255,0.06)]",
+          "data-[docked=true]:shadow-[0_8px_28px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.06)] dark:data-[docked=true]:shadow-[0_10px_32px_rgba(0,0,0,0.45),0_0_0_0.5px_rgba(255,255,255,0.1)]",
+          "transition-[border-radius,background-color,box-shadow] duration-150 ease-out motion-reduce:transition-none"
         )}
       >
         <header ref={headerRef} className="relative flex h-14 items-center justify-between px-5 sm:px-6">
@@ -186,9 +163,8 @@ export default function GlassNavbar() {
               width: indicator.width,
               height: indicator.height,
               opacity: indicatorReady && indicator.width > 0 ? 1 : 0,
-              transition: shellMorphing
-                ? "opacity 0.15s ease-out"
-                : "left 0.52s cubic-bezier(0.4, 0, 0.2, 1), top 0.52s cubic-bezier(0.4, 0, 0.2, 1), width 0.52s cubic-bezier(0.4, 0, 0.2, 1), height 0.52s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.15s ease-out"
+              transition:
+                "left 0.42s cubic-bezier(0.22, 1, 0.36, 1), top 0.42s cubic-bezier(0.22, 1, 0.36, 1), width 0.42s cubic-bezier(0.22, 1, 0.36, 1), height 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease-out"
             }}
           />
 
@@ -198,11 +174,11 @@ export default function GlassNavbar() {
             className="relative z-10 flex items-center gap-2.5 rounded-full px-2.5 py-1.5 -ml-2.5 transition-colors duration-300"
           >
             <Image
-              src="/img/heliannuuthus-256.svg"
+              src="/img/heliannuuthus.png"
               alt="heliannuuthus"
-              width={28}
-              height={28}
-              className="rounded-full bg-white/70 ring-1 ring-black/[0.04] dark:bg-zinc-950/40 dark:ring-white/[0.08]"
+              width={26}
+              height={26}
+              className="rounded-md object-contain"
             />
             <span
               className={cn(
@@ -245,10 +221,10 @@ export default function GlassNavbar() {
             <Button
               variant="ghost"
               size="icon-sm"
-              className="rounded-full w-8 h-8"
+              className="rounded-full size-8 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
               aria-label="搜索"
             >
-              <SearchIcon className="w-[18px] h-[18px]" />
+              <SearchIcon className="size-[18px]" />
             </Button>
             <Button
               href="https://github.com/heliannuuthus"
@@ -257,20 +233,20 @@ export default function GlassNavbar() {
               variant="ghost"
               size="icon-sm"
               aria-label="GitHub"
-              className="rounded-full w-8 h-8 text-default-600 hover:text-default-900 dark:hover:text-default-300"
+              className="rounded-full size-8 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
             >
-              <GitHubIcon className="w-[18px] h-[18px]" />
+              <GitHubIcon className="size-[18px]" />
             </Button>
             <Button
               variant="ghost"
               size="icon-sm"
-              className="sm:hidden ml-0.5 rounded-full w-8 h-8"
+              className="sm:hidden ml-0.5 rounded-full size-8 text-zinc-600 dark:text-zinc-400"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               aria-label="Toggle menu"
               aria-expanded={isMenuOpen}
             >
               <svg
-                className="h-5 w-5"
+                className="size-5"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"

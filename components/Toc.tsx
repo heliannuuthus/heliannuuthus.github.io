@@ -99,13 +99,12 @@ function TocNode({
           <Button
             size="icon-xs"
             variant="ghost"
-            className="shrink-0 w-4 h-4 min-w-4 mr-0.5 text-zinc-400 dark:text-zinc-500"
+            className="shrink-0 size-4 min-w-4 mr-0.5 rounded-md text-zinc-400 dark:text-zinc-500"
             onClick={() => toggle(item.id)}
             aria-label={isCollapsed ? "Expand" : "Collapse"}
           >
             <ChevronRight
-              size={11}
-              className={cn("transition-transform duration-200", !isCollapsed && "rotate-90")}
+              className={cn("size-[11px] transition-transform duration-200", !isCollapsed && "rotate-90")}
             />
           </Button>
         )}

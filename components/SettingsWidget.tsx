@@ -97,7 +97,7 @@ function ToggleRow({
 }) {
   return (
     <label className="flex items-center justify-between cursor-pointer group/toggle">
-      <span className="text-xs text-default-600">{label}</span>
+      <span className="text-xs text-zinc-600 dark:text-zinc-300">{label}</span>
       <button
         role="switch"
         aria-checked={checked}
@@ -106,7 +106,7 @@ function ToggleRow({
           "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors duration-200",
           checked
             ? "bg-emerald-500 dark:bg-emerald-600"
-            : "bg-default-200 dark:bg-default-300"
+            : "bg-zinc-200 dark:bg-zinc-700"
         )}
       >
         <span
@@ -135,25 +135,25 @@ function FontSizeStepper({
 }) {
   return (
     <div className="flex items-center justify-between">
-      <span className="text-xs text-default-600">{label}</span>
+      <span className="text-xs text-zinc-600 dark:text-zinc-300">{label}</span>
       <div className="flex items-center gap-1.5">
         <Button
           size="icon-xs"
           variant="ghost"
-          className="w-6 h-6 min-w-6 rounded-lg text-xs"
+          className="size-6 min-w-6 rounded-lg text-xs text-zinc-600 dark:text-zinc-300"
           disabled={value <= min}
           onClick={() => onChange(value - 1)}
           aria-label={`减小${label}`}
         >
           −
         </Button>
-        <span className="text-xs font-mono w-6 text-center tabular-nums text-default-700">
+        <span className="text-xs font-mono w-6 text-center tabular-nums text-zinc-700 dark:text-zinc-200">
           {value}
         </span>
         <Button
           size="icon-xs"
           variant="ghost"
-          className="w-6 h-6 min-w-6 rounded-lg text-xs"
+          className="size-6 min-w-6 rounded-lg text-xs text-zinc-600 dark:text-zinc-300"
           disabled={value >= max}
           onClick={() => onChange(value + 1)}
           aria-label={`增大${label}`}
@@ -227,13 +227,13 @@ export default function SettingsWidget() {
             animate-[settings-panel-enter_0.25s_cubic-bezier(0.22,1,0.36,1)_both]"
         >
           <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-default-800">
+            <span className="text-sm font-semibold text-zinc-800 dark:text-zinc-100">
               阅读偏好
             </span>
             <button
               onClick={() => setOpen(false)}
               className="w-5 h-5 flex items-center justify-center rounded-full
-                text-default-400 hover:text-default-600 hover:bg-default-100 transition-colors"
+                text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
               aria-label="关闭设置"
             >
               <svg
@@ -251,15 +251,15 @@ export default function SettingsWidget() {
 
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-default-600">主题</span>
-              <div className="flex items-center gap-1 rounded-full bg-default-100 p-0.5">
+              <span className="text-xs text-zinc-600 dark:text-zinc-300">主题</span>
+              <div className="flex items-center gap-1 rounded-full bg-zinc-100 dark:bg-zinc-800 p-0.5">
                 <button
                   onClick={() => setTheme("system")}
                   className={cn(
                     "flex items-center justify-center w-7 h-7 rounded-full transition-all text-xs",
                     theme === "system"
-                      ? "bg-white dark:bg-default-200 shadow-sm text-indigo-500 dark:text-indigo-400"
-                      : "text-default-400 hover:text-default-600"
+                      ? "bg-white dark:bg-zinc-700 shadow-sm text-indigo-500 dark:text-indigo-400"
+                      : "text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
                   )}
                   aria-label="跟随系统"
                 >
@@ -282,8 +282,8 @@ export default function SettingsWidget() {
                   className={cn(
                     "flex items-center justify-center w-7 h-7 rounded-full transition-all text-xs",
                     theme === "light"
-                      ? "bg-white dark:bg-default-200 shadow-sm text-amber-500"
-                      : "text-default-400 hover:text-default-600"
+                      ? "bg-white dark:bg-zinc-700 shadow-sm text-amber-500"
+                      : "text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
                   )}
                   aria-label="浅色主题"
                 >
@@ -307,7 +307,7 @@ export default function SettingsWidget() {
                     "flex items-center justify-center w-7 h-7 rounded-full transition-all text-xs",
                     theme === "dark"
                       ? "bg-zinc-700 shadow-sm text-blue-300"
-                      : "text-default-400 hover:text-default-600"
+                      : "text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
                   )}
                   aria-label="深色主题"
                 >
@@ -334,7 +334,7 @@ export default function SettingsWidget() {
             />
           </div>
 
-          <div className="h-px bg-default-200/60" />
+          <div className="h-px bg-zinc-200/70 dark:bg-zinc-700/60" />
 
           <div className="flex flex-col gap-3">
             <FontSizeStepper

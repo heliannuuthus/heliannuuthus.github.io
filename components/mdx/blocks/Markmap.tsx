@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Button, Separator, Tooltip } from "@heliannuuthus/ui";
+import { Button, Dialog, Separator, Tooltip } from "@heliannuuthus/ui";
 import {
   Maximize2,
   Minimize2,
@@ -104,7 +104,8 @@ function customizeMarkmap(svgEl: SVGSVGElement) {
     styleEl.setAttribute("class", "markmap-center");
     svgEl.insertBefore(styleEl, svgEl.firstChild);
   }
-  styleEl.textContent = ".markmap-node line { display: none; }";
+  styleEl.textContent =
+    ".markmap-node line { display: none; } .markmap-foreign code { font-family: var(--font-mono); border-radius: 6px; padding: 2px 6px; }";
 
   svgEl.querySelectorAll(".markmap-node").forEach((node) => {
     const fo = node.querySelector("foreignObject");
@@ -189,8 +190,8 @@ function ToolbarButton({
           onClick={onPress}
           className={
             active
-              ? "bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400"
-              : "text-default-500"
+              ? "size-7 rounded-lg bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400"
+              : "size-7 rounded-lg text-default-500"
           }
           aria-label={title}
         >
@@ -230,14 +231,14 @@ function Toolbar({
           title="思维导图"
           active={tab === "map"}
         >
-          <Eye size={15} />
+          <Eye className="size-[15px]" />
         </ToolbarButton>
         <ToolbarButton
           onPress={() => onTabChange("code")}
           title="源码"
           active={tab === "code"}
         >
-          <Code size={15} />
+          <Code className="size-[15px]" />
         </ToolbarButton>
       </div>
 
@@ -245,26 +246,26 @@ function Toolbar({
         {tab === "map" && (
           <>
             <ToolbarButton onPress={onZoomIn} title="放大">
-              <ZoomIn size={15} />
+              <ZoomIn className="size-[15px]" />
             </ToolbarButton>
             <ToolbarButton onPress={onZoomOut} title="缩小">
-              <ZoomOut size={15} />
+              <ZoomOut className="size-[15px]" />
             </ToolbarButton>
             <ToolbarButton onPress={onFit} title="适应">
-              <LocateFixed size={15} />
+              <LocateFixed className="size-[15px]" />
             </ToolbarButton>
             <Separator orientation="vertical" className="h-4 mx-1" />
             <ToolbarButton onPress={onDownload} title="下载图片">
-              <Download size={15} />
+              <Download className="size-[15px]" />
             </ToolbarButton>
           </>
         )}
         <ToolbarButton onPress={onCopy} title={tab === "map" ? "复制图片" : "复制源码"}>
-          <Copy size={15} />
+          <Copy className="size-[15px]" />
         </ToolbarButton>
         <Separator orientation="vertical" className="h-4 mx-1" />
         <ToolbarButton onPress={onFullscreen} title={isFullscreen ? "退出全屏" : "全屏"}>
-          {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+          {isFullscreen ? <Minimize2 className="size-[15px]" /> : <Maximize2 className="size-[15px]" />}
         </ToolbarButton>
       </div>
     </div>
@@ -345,13 +346,15 @@ function MarkmapSvg({
     };
   }, [markdown, svgRef, markmapRef]);
 
-  return <svg ref={svgRef} className={className} style={style} />;
+  return <svg ref={svgRef} className={className ? `markmap ${className}` : "markmap"} style={style} />;
 }
 
 function FullscreenOverlay({
+  open,
   markdown,
   onClose,
 }: {
+  open: boolean;
   markdown: string;
   onClose: () => void;
 }) {
@@ -384,18 +387,26 @@ function FullscreenOverlay({
     URL.revokeObjectURL(url);
   }, []);
 
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
-
   const [tab, setTab] = useState<ViewTab>("map");
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex flex-col">
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) onClose();
+      }}
+      showCloseButton={false}
+      classNames={{
+        content: "p-0 gap-0 overflow-hidden rounded-2xl flex flex-col"
+      }}
+      styles={{
+        content: {
+          width: "min(96vw, 1440px)",
+          maxWidth: "min(96vw, 1440px)",
+          height: "88vh"
+        }
+      }}
+    >
       <Toolbar
         tab={tab}
         onTabChange={setTab}
@@ -407,14 +418,16 @@ function FullscreenOverlay({
         onFullscreen={onClose}
         isFullscreen
       />
-      <div className="flex-1 relative bg-white dark:bg-neutral-900">
-        <MarkmapSvg
-          markdown={markdown}
-          svgRef={svgRef}
-          markmapRef={markmapRef}
-          className="w-full h-full"
-          style={{ display: tab === "map" ? "block" : "none" }}
-        />
+      <div className="flex-1 relative min-h-0 bg-white dark:bg-neutral-900">
+        {open && (
+          <MarkmapSvg
+            markdown={markdown}
+            svgRef={svgRef}
+            markmapRef={markmapRef}
+            className="w-full h-full"
+            style={{ display: tab === "map" ? "block" : "none" }}
+          />
+        )}
         <pre
           className="p-6 text-sm overflow-auto h-full whitespace-pre-wrap text-default-700 dark:text-default-300 font-mono"
           style={{ display: tab === "code" ? "block" : "none" }}
@@ -424,14 +437,14 @@ function FullscreenOverlay({
         <Button
           size="icon-sm"
           variant="ghost"
-          className="absolute top-4 right-4"
+          className="absolute top-3 right-3"
           onClick={onClose}
           aria-label="关闭"
         >
           <X size={18} />
         </Button>
       </div>
-    </div>
+    </Dialog>
   );
 }
 
@@ -507,12 +520,11 @@ export default function Markmap({ markdown }: MarkmapProps) {
         </div>
       </div>
 
-      {fullscreen && (
-        <FullscreenOverlay
-          markdown={markdown}
-          onClose={() => setFullscreen(false)}
-        />
-      )}
+      <FullscreenOverlay
+        open={fullscreen}
+        markdown={markdown}
+        onClose={() => setFullscreen(false)}
+      />
     </>
   );
 }
