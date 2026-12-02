@@ -45,13 +45,10 @@ export default function GlassNavbar() {
   const scrolled = useScrolled();
 
   const headerRef = useRef<HTMLElement>(null);
-  const navRef = useRef<HTMLElement>(null);
   const logoRef = useRef<HTMLAnchorElement>(null);
   const tabRefs = useRef<Map<string, HTMLLIElement>>(new Map());
   const [indicator, setIndicator] = useState({ left: 0, width: 0, top: 0, height: 0 });
   const [indicatorReady, setIndicatorReady] = useState(false);
-  const [shellMorphing, setShellMorphing] = useState(false);
-  const scrolledPrevMorphRef = useRef<boolean | undefined>(undefined);
 
   const isHome = pathname === "/";
   const activeHref = navItems.find((item) =>
@@ -96,53 +93,9 @@ export default function GlassNavbar() {
     measureIndicator();
   }, [measureIndicator]);
 
-  useLayoutEffect(() => {
-    if (scrolledPrevMorphRef.current === undefined) {
-      scrolledPrevMorphRef.current = scrolled;
-      return;
-    }
-    if (scrolledPrevMorphRef.current === scrolled) return;
-    scrolledPrevMorphRef.current = scrolled;
-
-    setShellMorphing(true);
-    let raf = 0;
-    let alive = true;
-    const tick = () => {
-      if (!alive) return;
-      measureIndicator();
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-
-    const finish = () => {
-      if (!alive) return;
-      alive = false;
-      cancelAnimationFrame(raf);
-      setShellMorphing(false);
-      measureIndicator();
-    };
-
-    const t = window.setTimeout(finish, 720);
-    return () => {
-      alive = false;
-      cancelAnimationFrame(raf);
-      clearTimeout(t);
-    };
-  }, [scrolled, measureIndicator]);
-
   useEffect(() => {
     window.addEventListener("resize", measureIndicator);
     return () => window.removeEventListener("resize", measureIndicator);
-  }, [measureIndicator]);
-
-  useEffect(() => {
-    const nav = navRef.current;
-    if (!nav) return;
-    const onTransitionEnd = (e: TransitionEvent) => {
-      if (e.target === nav) measureIndicator();
-    };
-    nav.addEventListener("transitionend", onTransitionEnd);
-    return () => nav.removeEventListener("transitionend", onTransitionEnd);
   }, [measureIndicator]);
 
   useEffect(() => {
@@ -161,19 +114,14 @@ export default function GlassNavbar() {
   );
 
   return (
-    <div
-      className={cn(
-        "sticky z-40 w-full transition-all duration-[640ms] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none",
-        scrolled ? "top-0 pt-0" : "top-0 pt-3"
-      )}
-    >
+    <div className="sticky top-3 z-40 w-full px-4 sm:px-6">
       <nav
-        ref={navRef}
         className={cn(
-          "mx-auto bg-white/72 dark:bg-zinc-900/72 backdrop-saturate-[1.8] backdrop-blur-xl transition-all duration-[640ms] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none",
+          "mx-auto w-full max-w-3xl backdrop-saturate-[1.8] backdrop-blur-xl transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+          isMenuOpen ? "rounded-3xl" : "rounded-full",
           scrolled
-            ? "w-full max-w-full rounded-none shadow-[0_0.5px_0_rgba(0,0,0,0.06)] dark:shadow-[0_0.5px_0_rgba(255,255,255,0.06)]"
-            : "w-full max-w-3xl rounded-full shadow-[0_2px_12px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.3),0_0_0_0.5px_rgba(255,255,255,0.06)]"
+            ? "bg-white/88 dark:bg-zinc-900/86 shadow-[0_8px_28px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.06)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.45),0_0_0_0.5px_rgba(255,255,255,0.1)]"
+            : "bg-white/72 dark:bg-zinc-900/72 shadow-[0_2px_12px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.28),0_0_0_0.5px_rgba(255,255,255,0.06)]"
         )}
       >
         <header ref={headerRef} className="relative flex h-14 items-center justify-between px-5 sm:px-6">
@@ -186,9 +134,8 @@ export default function GlassNavbar() {
               width: indicator.width,
               height: indicator.height,
               opacity: indicatorReady && indicator.width > 0 ? 1 : 0,
-              transition: shellMorphing
-                ? "opacity 0.15s ease-out"
-                : "left 0.52s cubic-bezier(0.4, 0, 0.2, 1), top 0.52s cubic-bezier(0.4, 0, 0.2, 1), width 0.52s cubic-bezier(0.4, 0, 0.2, 1), height 0.52s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.15s ease-out"
+              transition:
+                "left 0.42s cubic-bezier(0.22, 1, 0.36, 1), top 0.42s cubic-bezier(0.22, 1, 0.36, 1), width 0.42s cubic-bezier(0.22, 1, 0.36, 1), height 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease-out"
             }}
           />
 
@@ -198,11 +145,11 @@ export default function GlassNavbar() {
             className="relative z-10 flex items-center gap-2.5 rounded-full px-2.5 py-1.5 -ml-2.5 transition-colors duration-300"
           >
             <Image
-              src="/img/heliannuuthus-256.svg"
+              src="/img/heliannuuthus.png"
               alt="heliannuuthus"
-              width={28}
-              height={28}
-              className="rounded-full bg-white/70 ring-1 ring-black/[0.04] dark:bg-zinc-950/40 dark:ring-white/[0.08]"
+              width={26}
+              height={26}
+              className="rounded-md object-contain"
             />
             <span
               className={cn(

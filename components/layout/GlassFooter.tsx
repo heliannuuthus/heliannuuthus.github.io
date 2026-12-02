@@ -90,11 +90,11 @@ export default function GlassFooter() {
             >
               <div className="relative">
                 <Image
-                  src="https://github.com/heliannuuthus.png"
+                  src="/img/heliannuuthus.png"
                   alt="heliannuuthus"
                   width={64}
                   height={64}
-                  className="rounded-full ring-2 ring-default-200/50 dark:ring-default-100/20 transition-all duration-700 ease-[cubic-bezier(.23,1,.32,1)] group-hover:ring-emerald-500/30 group-hover:scale-105"
+                  className="rounded-2xl object-contain transition-all duration-700 ease-[cubic-bezier(.23,1,.32,1)] group-hover:scale-105"
                 />
                 <div className="absolute -inset-1.5 rounded-full bg-emerald-500/0 group-hover:bg-emerald-500/8 transition-colors duration-500" />
               </div>

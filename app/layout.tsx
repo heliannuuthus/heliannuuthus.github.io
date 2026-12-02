@@ -9,7 +9,10 @@ export const metadata: Metadata = {
     template: "%s | heliannuuthus"
   },
   description: "AI Infra Engineer & Vibe Coder — heliannuuthus's personal blog",
-  icons: { icon: "/img/favicon.ico" },
+  icons: {
+    icon: [{ url: "/img/heliannuuthus.png", type: "image/png" }],
+    apple: [{ url: "/img/heliannuuthus.png", type: "image/png" }]
+  },
   openGraph: {
     title: "heliannuuthus",
     description: "AI Infra Engineer & Vibe Coder — heliannuuthus's personal blog",

@@ -19,23 +19,25 @@ export default function TermPreview({
 }: TermPreviewProps) {
   const preview = title || definition;
 
-  const trigger = (
-    <span
-      role="button"
-      tabIndex={0}
-      className="text-emerald-600 dark:text-emerald-400 border-b border-dotted border-emerald-400/50 hover:border-emerald-400 transition-colors cursor-pointer"
-    >
-      {children}
-    </span>
-  );
+  const textClassName =
+    "text-emerald-600 dark:text-emerald-400 border-b border-dotted border-emerald-400/50 hover:border-emerald-400 transition-colors cursor-pointer";
 
   if (!preview) {
     return (
-      <Link href={`/terms#${slug}`} className="inline">
-        {trigger}
+      <Link href={`/terms#${slug}`} className={`inline ${textClassName}`}>
+        {children}
       </Link>
     );
   }
+
+  const trigger = (
+    <button
+      type="button"
+      className={`inline p-0 m-0 bg-transparent font-[inherit] text-[length:inherit] leading-[inherit] border-0 ${textClassName}`}
+    >
+      {children}
+    </button>
+  );
 
   return (
     <Popover

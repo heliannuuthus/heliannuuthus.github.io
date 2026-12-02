@@ -239,7 +239,7 @@ svg.markmap {
   --markmap-text-color: #27272a;
   --markmap-code-bg: rgba(16, 185, 129, 0.1);
   --markmap-code-color: #059669;
-  --markmap-circle-open-bg: #fdfdfd;
+  --markmap-circle-open-bg: #f8f8f9;
   --markmap-a-color: #0284c7;
   --markmap-a-hover-color: #0369a1;
 }
@@ -248,9 +248,19 @@ svg.markmap {
   --markmap-text-color: #e4e4e7;
   --markmap-code-bg: rgba(255, 255, 255, 0.08);
   --markmap-code-color: #34d399;
-  --markmap-circle-open-bg: #27272a;
+  --markmap-circle-open-bg: #262626;
   --markmap-a-color: #38bdf8;
   --markmap-a-hover-color: #7dd3fc;
+}
+
+svg.markmap .markmap-node > circle {
+  r: 3.5px;
+  stroke-width: 1.75px;
+  transition: r 150ms ease, fill 150ms ease;
+}
+
+svg.markmap .markmap-node > circle:hover {
+  r: 5px;
 }
 
 svg.markmap .markmap-foreign code {
