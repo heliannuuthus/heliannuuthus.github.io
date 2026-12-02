@@ -1,31 +1,25 @@
 "use client";
 
-import React, { useState } from "react";
+import { Check } from "lucide-react";
+import { useState } from "react";
+
 import { cn } from "@/lib/cn";
 
-interface StepProps {
-  title?: string;
-  children?: React.ReactNode;
+export interface HydratedStepItem {
+  title: string;
+  content: React.ReactNode;
 }
 
-export function Step({ children }: StepProps) {
-  return <>{children}</>;
-}
-
-export default function Steps({ children }: { children?: React.ReactNode }) {
+export default function Steps({ items }: { items: HydratedStepItem[] }) {
   const [current, setCurrent] = useState(0);
 
-  const steps = React.Children.toArray(children).filter(
-    (child): child is React.ReactElement<StepProps> =>
-      React.isValidElement(child)
-  );
+  if (items.length === 0) return null;
 
   return (
     <div className="my-4 flex flex-col">
-      {steps.map((step, index) => {
+      {items.map((step, index) => {
         const isActive = index === current;
         const isDone = index < current;
-        const title = step.props.title || `Step ${index + 1}`;
 
         return (
           <div
@@ -44,24 +38,9 @@ export default function Steps({ children }: { children?: React.ReactNode }) {
                       : "bg-default-200 dark:bg-default-100/10 text-default-400"
                 )}
               >
-                {isDone ? (
-                  <svg
-                    width="12"
-                    height="12"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                ) : (
-                  index + 1
-                )}
+                {isDone ? <Check className="w-3 h-3 stroke-[3]" /> : index + 1}
               </div>
-              {index < steps.length - 1 && (
+              {index < items.length - 1 && (
                 <div
                   className={cn(
                     "w-px flex-1 min-h-[24px] my-1",
@@ -73,7 +52,7 @@ export default function Steps({ children }: { children?: React.ReactNode }) {
               )}
             </div>
 
-            <div className="pb-4 min-w-0">
+            <div className="pb-4 min-w-0 flex-1">
               <div
                 className={cn(
                   "text-[14px] font-medium leading-snug transition-colors",
@@ -82,11 +61,11 @@ export default function Steps({ children }: { children?: React.ReactNode }) {
                     : "text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200"
                 )}
               >
-                {title}
+                {step.title || `Step ${index + 1}`}
               </div>
-              {isActive && step.props.children && (
+              {isActive && (
                 <div className="mt-2 text-[13px] leading-relaxed text-default-600 dark:text-default-400">
-                  {step.props.children}
+                  {step.content}
                 </div>
               )}
             </div>

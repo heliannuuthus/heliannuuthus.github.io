@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Button, Separator, Tooltip } from "@heliannuuthus/ui";
+import { Button, Dialog, Separator, Tooltip } from "@heliannuuthus/ui";
 import {
   Maximize2,
   Minimize2,
@@ -349,9 +349,11 @@ function MarkmapSvg({
 }
 
 function FullscreenOverlay({
+  open,
   markdown,
   onClose,
 }: {
+  open: boolean;
   markdown: string;
   onClose: () => void;
 }) {
@@ -384,18 +386,26 @@ function FullscreenOverlay({
     URL.revokeObjectURL(url);
   }, []);
 
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
-
   const [tab, setTab] = useState<ViewTab>("map");
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex flex-col">
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) onClose();
+      }}
+      showCloseButton={false}
+      classNames={{
+        content: "p-0 gap-0 overflow-hidden rounded-2xl flex flex-col"
+      }}
+      styles={{
+        content: {
+          width: "min(96vw, 1440px)",
+          maxWidth: "min(96vw, 1440px)",
+          height: "88vh"
+        }
+      }}
+    >
       <Toolbar
         tab={tab}
         onTabChange={setTab}
@@ -407,14 +417,16 @@ function FullscreenOverlay({
         onFullscreen={onClose}
         isFullscreen
       />
-      <div className="flex-1 relative bg-white dark:bg-neutral-900">
-        <MarkmapSvg
-          markdown={markdown}
-          svgRef={svgRef}
-          markmapRef={markmapRef}
-          className="w-full h-full"
-          style={{ display: tab === "map" ? "block" : "none" }}
-        />
+      <div className="flex-1 relative min-h-0 bg-white dark:bg-neutral-900">
+        {open && (
+          <MarkmapSvg
+            markdown={markdown}
+            svgRef={svgRef}
+            markmapRef={markmapRef}
+            className="w-full h-full"
+            style={{ display: tab === "map" ? "block" : "none" }}
+          />
+        )}
         <pre
           className="p-6 text-sm overflow-auto h-full whitespace-pre-wrap text-default-700 dark:text-default-300 font-mono"
           style={{ display: tab === "code" ? "block" : "none" }}
@@ -424,14 +436,14 @@ function FullscreenOverlay({
         <Button
           size="icon-sm"
           variant="ghost"
-          className="absolute top-4 right-4"
+          className="absolute top-3 right-3"
           onClick={onClose}
           aria-label="关闭"
         >
           <X size={18} />
         </Button>
       </div>
-    </div>
+    </Dialog>
   );
 }
 
@@ -507,12 +519,11 @@ export default function Markmap({ markdown }: MarkmapProps) {
         </div>
       </div>
 
-      {fullscreen && (
-        <FullscreenOverlay
-          markdown={markdown}
-          onClose={() => setFullscreen(false)}
-        />
-      )}
+      <FullscreenOverlay
+        open={fullscreen}
+        markdown={markdown}
+        onClose={() => setFullscreen(false)}
+      />
     </>
   );
 }
