@@ -1,9 +1,8 @@
 "use client";
 
 import React from "react";
-import { Link } from "@heroui/react/link";
-import { Tooltip } from "@heroui/react/tooltip";
-import { Globe } from "lucide-react";
+import { Tooltip } from "@heliannuuthus/ui";
+import { ArrowUpRight, Globe } from "lucide-react";
 import { useState } from "react";
 import {
   parseUrl,
@@ -35,28 +34,29 @@ export default function ExternalLink({ href, children }: ExternalLinkProps) {
   const goHref = `/go?target=${encodeURIComponent(href)}`;
 
   const trigger = (
-    <Link
+    <a
       href={goHref}
       target="_blank"
       rel="nofollow noopener noreferrer"
-      className="text-sky-600 dark:text-sky-400 hover:text-sky-700 dark:hover:text-sky-300 hover:underline underline-offset-4 text-[1em]"
+      className="inline-flex items-baseline gap-0.5 text-sky-600 dark:text-sky-400 hover:text-sky-700 dark:hover:text-sky-300 hover:underline underline-offset-4 text-[1em]"
     >
       {children}
-      <Link.Icon />
-    </Link>
+      <ArrowUpRight className="inline w-3.5 h-3.5 self-center shrink-0" />
+    </a>
   );
 
   if (!parsed || hasNestedElements(children)) return trigger;
 
   return (
-    <Tooltip delay={0} closeDelay={150}>
-      <Tooltip.Trigger className="!inline">{trigger}</Tooltip.Trigger>
-      <Tooltip.Content
-        placement="bottom"
-        shouldFlip
-        offset={8}
-        className="p-0 bg-transparent border-none shadow-none rounded-2xl max-w-none"
-      >
+    <Tooltip
+      delay={0}
+      side="bottom"
+      sideOffset={8}
+      classNames={{
+        content: "p-0 bg-transparent border-none shadow-none rounded-2xl max-w-none"
+      }}
+      trigger={trigger}
+      content={
         <div className="w-72 surface-overlay rounded-2xl overflow-hidden">
           <div className="relative h-36 bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
             {!thumbError ? (
@@ -109,7 +109,7 @@ export default function ExternalLink({ href, children }: ExternalLinkProps) {
             </p>
           </div>
         </div>
-      </Tooltip.Content>
-    </Tooltip>
+      }
+    />
   );
 }

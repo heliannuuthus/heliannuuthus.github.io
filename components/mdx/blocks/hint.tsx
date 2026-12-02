@@ -1,6 +1,6 @@
 "use client";
 
-import { Tooltip } from "@heroui/react/tooltip";
+import { Tooltip } from "@heliannuuthus/ui";
 
 interface HintProps {
   title?: string;
@@ -17,11 +17,11 @@ export default function Hint({ title, children }: HintProps) {
   if (!title) return trigger;
 
   return (
-    <Tooltip delay={0}>
-      <Tooltip.Trigger className="!inline">{trigger}</Tooltip.Trigger>
-      <Tooltip.Content className="max-w-60 text-sm leading-relaxed">
-        {title}
-      </Tooltip.Content>
-    </Tooltip>
+    <Tooltip
+      delay={0}
+      trigger={trigger}
+      content={title}
+      classNames={{ content: "max-w-60 text-sm leading-relaxed" }}
+    />
   );
 }

@@ -1,8 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Card } from "@heroui/react/card";
-import { ScrollShadow } from "@heroui/react/scroll-shadow";
+import { Card, ScrollArea } from "@heliannuuthus/ui";
 import { cn } from "@/lib/cn";
 import type { Author, PostMeta } from "@/lib/content";
 import dayjs from "@/lib/dayjs";
@@ -33,11 +32,14 @@ export default function PostCard({ post, authors, basePath }: PostCardProps) {
           if (e.key === "Enter") router.push(`${basePath}/${post.slug}`);
         }}
       >
-        <Card className={cn(
-          "surface rounded-2xl px-6 py-5 transition-all duration-500 ease-[cubic-bezier(.23,1,.32,1)] group-hover:surface-raised group-hover:-translate-y-0.5",
-          post.draft && "border-l-[3px] border-dashed border-amber-400/60 dark:border-amber-500/40 opacity-75 group-hover:opacity-100"
-        )}>
-          <Card.Content className="flex flex-col gap-3 p-0">
+        <Card
+          variant="ghost"
+          className={cn(
+            "surface rounded-2xl px-6 py-5 gap-0 transition-all duration-500 ease-[cubic-bezier(.23,1,.32,1)] group-hover:surface-raised group-hover:-translate-y-0.5",
+            post.draft && "border-l-[3px] border-dashed border-amber-400/60 dark:border-amber-500/40 opacity-75 group-hover:opacity-100"
+          )}
+          classNames={{ content: "flex flex-col gap-3 p-0" }}
+        >
             <h3 className="text-[17px] font-semibold leading-snug tracking-tight text-zinc-900 dark:text-zinc-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors duration-300">
               {post.draft && (
                 <span className="inline-flex items-center mr-2 px-2 py-0.5 rounded-md text-[11px] font-medium tracking-wide bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400 align-middle">
@@ -48,11 +50,14 @@ export default function PostCard({ post, authors, basePath }: PostCardProps) {
             </h3>
 
             {post.description && (
-              <ScrollShadow className="max-h-[2.75rem]" hideScrollBar>
+              <ScrollArea
+                className="max-h-[2.75rem] [mask-image:linear-gradient(to_bottom,black_65%,transparent)]"
+                scrollbar={{ visibility: "hidden" }}
+              >
                 <p className="text-[13.5px] leading-relaxed text-zinc-500 dark:text-zinc-400">
                   {post.description}
                 </p>
-              </ScrollShadow>
+              </ScrollArea>
             )}
 
             <div className="flex items-center justify-between pt-1">
@@ -116,7 +121,6 @@ export default function PostCard({ post, authors, basePath }: PostCardProps) {
                 )}
               </div>
             </div>
-          </Card.Content>
         </Card>
       </div>
     </SpotlightCard>

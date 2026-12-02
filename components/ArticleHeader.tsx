@@ -1,4 +1,5 @@
-import { Avatar } from "@heroui/react/avatar";
+"use client";
+import { Avatar } from "@heliannuuthus/ui";
 
 import ExpandableExcerpt from "@/components/ExpandableExcerpt";
 import SplitText from "@/components/SplitText";
@@ -54,10 +55,13 @@ export default function ArticleHeader({
           {/* From: author */}
           <div className="flex items-center gap-3">
             {firstAuthor?.image_url && (
-              <Avatar size="sm" className="ring-2 ring-white dark:ring-zinc-800 shadow-sm">
-                <Avatar.Image src={firstAuthor.image_url} alt={firstAuthor.name} />
-                <Avatar.Fallback>{firstAuthor.name.charAt(0)}</Avatar.Fallback>
-              </Avatar>
+              <Avatar
+                size="sm"
+                src={firstAuthor.image_url}
+                alt={firstAuthor.name}
+                fallback={firstAuthor.name.charAt(0)}
+                className="ring-2 ring-white dark:ring-zinc-800 shadow-sm"
+              />
             )}
             <div className="flex flex-col">
               <span className="text-[11px] uppercase tracking-[0.14em] text-zinc-400 dark:text-zinc-500 leading-none mb-1">

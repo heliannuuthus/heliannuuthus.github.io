@@ -1,5 +1,5 @@
+@import "@heliannuuthus/ui/styles.css";
 @import "tailwindcss";
-@import "@heroui/styles";
 @import "./shared/Surface.css";
 @import "./components/AnimatedList.css";
 @import "./components/ArticleContent.css";
@@ -40,9 +40,46 @@
   font-display: swap;
 }
 
-@theme {
+:root {
+  --default-50: #fafafa;
+  --default-100: #f4f4f5;
+  --default-200: #e4e4e7;
+  --default-300: #d4d4d8;
+  --default-400: #a1a1aa;
+  --default-500: #71717a;
+  --default-600: #52525b;
+  --default-700: #3f3f46;
+  --default-800: #27272a;
+  --default-900: #18181b;
+}
+
+.dark {
+  --default-50: #18181b;
+  --default-100: #27272a;
+  --default-200: #3f3f46;
+  --default-300: #52525b;
+  --default-400: #71717a;
+  --default-500: #a1a1aa;
+  --default-600: #d4d4d8;
+  --default-700: #e4e4e7;
+  --default-800: #f4f4f5;
+  --default-900: #fafafa;
+}
+
+@theme inline {
   --font-sans: "LXGW WenKai", -apple-system, "PingFang SC", "Noto Sans SC", sans-serif;
   --font-mono: "Monaspace Xenon Var", "Monaspace Radon Var", "LXGW WenKai Mono", monospace;
+  --color-foreground: var(--foreground);
+  --color-default-50: var(--default-50);
+  --color-default-100: var(--default-100);
+  --color-default-200: var(--default-200);
+  --color-default-300: var(--default-300);
+  --color-default-400: var(--default-400);
+  --color-default-500: var(--default-500);
+  --color-default-600: var(--default-600);
+  --color-default-700: var(--default-700);
+  --color-default-800: var(--default-800);
+  --color-default-900: var(--default-900);
 }
 
 html {

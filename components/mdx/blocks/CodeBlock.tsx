@@ -1,8 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { Button } from "@heroui/react/button";
-import { Tooltip } from "@heroui/react/tooltip";
+import { Button, Tooltip } from "@heliannuuthus/ui";
 import { usePreferences } from "@/lib/preferences";
 
 interface CodeBlockProps extends React.HTMLAttributes<HTMLPreElement> {
@@ -40,14 +39,14 @@ export default function CodeBlock({
       )}
 
       <div className="absolute top-2 right-2 flex items-center gap-0.5 opacity-0 group-hover/code:opacity-100 transition-opacity z-10">
-        <Tooltip>
-          <Tooltip.Trigger>
+        <Tooltip
+          content={copied ? "已复制" : "复制"}
+          trigger={
             <Button
-              isIconOnly
-              size="sm"
+              size="icon-xs"
               variant="ghost"
-              className="min-w-7 h-7 backdrop-blur-md bg-white/60 dark:bg-white/10"
-              onPress={copy}
+              className="w-7 h-7 min-w-7 backdrop-blur-md bg-white/60 dark:bg-white/10"
+              onClick={copy}
               aria-label="复制代码"
             >
               {copied ? (
@@ -81,11 +80,8 @@ export default function CodeBlock({
                 </svg>
               )}
             </Button>
-          </Tooltip.Trigger>
-          <Tooltip.Content>
-            {copied ? "已复制" : "复制"}
-          </Tooltip.Content>
-        </Tooltip>
+          }
+        />
       </div>
 
       <pre

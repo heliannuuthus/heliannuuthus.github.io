@@ -1,9 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Button } from "@heroui/react/button";
-import { Separator } from "@heroui/react/separator";
-import { Tooltip } from "@heroui/react/tooltip";
+import { Button, Separator, Tooltip } from "@heliannuuthus/ui";
 import {
   Maximize2,
   Minimize2,
@@ -182,13 +180,13 @@ function ToolbarButton({
   active?: boolean;
 }) {
   return (
-    <Tooltip>
-      <Tooltip.Trigger>
+    <Tooltip
+      content={title}
+      trigger={
         <Button
-          isIconOnly
-          size="sm"
+          size="icon-xs"
           variant={active ? "secondary" : "ghost"}
-          onPress={onPress}
+          onClick={onPress}
           className={
             active
               ? "bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400"
@@ -198,9 +196,8 @@ function ToolbarButton({
         >
           {children}
         </Button>
-      </Tooltip.Trigger>
-      <Tooltip.Content>{title}</Tooltip.Content>
-    </Tooltip>
+      }
+    />
   );
 }
 
@@ -425,11 +422,10 @@ function FullscreenOverlay({
           {markdown}
         </pre>
         <Button
-          isIconOnly
-          size="sm"
+          size="icon-sm"
           variant="ghost"
           className="absolute top-4 right-4"
-          onPress={onClose}
+          onClick={onClose}
           aria-label="关闭"
         >
           <X size={18} />

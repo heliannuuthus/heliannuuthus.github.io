@@ -1,7 +1,6 @@
 "use client";
 
-import { Button } from "@heroui/react/button";
-import { Link as HeroLink } from "@heroui/react/link";
+import { Button } from "@heliannuuthus/ui";
 import { cn } from "@/lib/cn";
 import ShinyText from "@/components/ShinyText";
 import Image from "next/image";
@@ -244,29 +243,29 @@ export default function GlassNavbar() {
 
           <div className="flex items-center gap-1.5">
             <Button
-              isIconOnly
               variant="ghost"
-              size="sm"
+              size="icon-sm"
               className="rounded-full w-8 h-8"
               aria-label="搜索"
             >
               <SearchIcon className="w-[18px] h-[18px]" />
             </Button>
-            <HeroLink
+            <Button
               href="https://github.com/heliannuuthus"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="GitHub"
-              className="flex items-center justify-center w-8 h-8 rounded-full hover:bg-default-100 transition-colors"
-            >
-              <GitHubIcon className="w-[18px] h-[18px] text-default-600 hover:text-default-900 dark:hover:text-default-300 transition-colors" />
-            </HeroLink>
-            <Button
-              isIconOnly
               variant="ghost"
-              size="sm"
+              size="icon-sm"
+              aria-label="GitHub"
+              className="rounded-full w-8 h-8 text-default-600 hover:text-default-900 dark:hover:text-default-300"
+            >
+              <GitHubIcon className="w-[18px] h-[18px]" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
               className="sm:hidden ml-0.5 rounded-full w-8 h-8"
-              onPress={() => setIsMenuOpen(!isMenuOpen)}
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
               aria-label="Toggle menu"
               aria-expanded={isMenuOpen}
             >
