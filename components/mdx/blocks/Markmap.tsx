@@ -104,7 +104,8 @@ function customizeMarkmap(svgEl: SVGSVGElement) {
     styleEl.setAttribute("class", "markmap-center");
     svgEl.insertBefore(styleEl, svgEl.firstChild);
   }
-  styleEl.textContent = ".markmap-node line { display: none; }";
+  styleEl.textContent =
+    ".markmap-node line { display: none; } .markmap-foreign code { font-family: var(--font-mono); border-radius: 6px; padding: 2px 6px; }";
 
   svgEl.querySelectorAll(".markmap-node").forEach((node) => {
     const fo = node.querySelector("foreignObject");
@@ -345,7 +346,7 @@ function MarkmapSvg({
     };
   }, [markdown, svgRef, markmapRef]);
 
-  return <svg ref={svgRef} className={className} style={style} />;
+  return <svg ref={svgRef} className={className ? `markmap ${className}` : "markmap"} style={style} />;
 }
 
 function FullscreenOverlay({

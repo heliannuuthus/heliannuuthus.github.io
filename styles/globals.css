@@ -231,3 +231,30 @@ body *:not([data-slot="scroll-area-viewport"])::-webkit-scrollbar-thumb {
   overflow-x: auto;
   overflow-y: hidden;
 }
+
+/* ─── Markmap theme & typography override (beats runtime-injected markmap style) ─── */
+
+svg.markmap {
+  --markmap-font: 400 14.5px/20px var(--font-sans);
+  --markmap-text-color: #27272a;
+  --markmap-code-bg: rgba(16, 185, 129, 0.1);
+  --markmap-code-color: #059669;
+  --markmap-circle-open-bg: #fdfdfd;
+  --markmap-a-color: #0284c7;
+  --markmap-a-hover-color: #0369a1;
+}
+
+.dark svg.markmap {
+  --markmap-text-color: #e4e4e7;
+  --markmap-code-bg: rgba(255, 255, 255, 0.08);
+  --markmap-code-color: #34d399;
+  --markmap-circle-open-bg: #27272a;
+  --markmap-a-color: #38bdf8;
+  --markmap-a-hover-color: #7dd3fc;
+}
+
+svg.markmap .markmap-foreign code {
+  font-family: var(--font-mono);
+  padding: 0.15em 0.4em;
+  border-radius: 0.375rem;
+}

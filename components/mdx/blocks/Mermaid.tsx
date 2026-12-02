@@ -1,5 +1,6 @@
 "use client";
 
+import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
 
 interface MermaidProps {
@@ -8,6 +9,7 @@ interface MermaidProps {
 
 export default function Mermaid({ value }: MermaidProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const { resolvedTheme } = useTheme();
   const [svg, setSvg] = useState<string>("");
   const [error, setError] = useState<string>("");
 
@@ -21,21 +23,24 @@ export default function Mermaid({ value }: MermaidProps) {
         const mermaid = (await import("mermaid")).default;
         mermaid.initialize({
           startOnLoad: false,
-          theme: "neutral",
+          theme: resolvedTheme === "dark" ? "dark" : "neutral",
+          fontFamily: "var(--font-sans)",
           securityLevel: "loose"
         });
         const id = `mermaid-${Math.random().toString(36).slice(2, 9)}`;
         const { svg: rendered } = await mermaid.render(id, value);
         if (!cancelled) setSvg(rendered);
-      } catch (e: any) {
-        if (!cancelled) setError(e.message || "Failed to render diagram");
+      } catch (e: unknown) {
+        if (!cancelled) {
+          setError(e instanceof Error ? e.message : "Failed to render diagram");
+        }
       }
     })();
 
     return () => {
       cancelled = true;
     };
-  }, [value]);
+  }, [value, resolvedTheme]);
 
   if (error) {
     return (
