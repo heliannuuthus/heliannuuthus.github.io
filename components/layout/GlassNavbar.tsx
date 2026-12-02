@@ -245,10 +245,10 @@ export default function GlassNavbar() {
             <Button
               variant="ghost"
               size="icon-sm"
-              className="rounded-full w-8 h-8"
+              className="rounded-full size-8 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
               aria-label="搜索"
             >
-              <SearchIcon className="w-[18px] h-[18px]" />
+              <SearchIcon className="size-[18px]" />
             </Button>
             <Button
               href="https://github.com/heliannuuthus"
@@ -257,20 +257,20 @@ export default function GlassNavbar() {
               variant="ghost"
               size="icon-sm"
               aria-label="GitHub"
-              className="rounded-full w-8 h-8 text-default-600 hover:text-default-900 dark:hover:text-default-300"
+              className="rounded-full size-8 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
             >
-              <GitHubIcon className="w-[18px] h-[18px]" />
+              <GitHubIcon className="size-[18px]" />
             </Button>
             <Button
               variant="ghost"
               size="icon-sm"
-              className="sm:hidden ml-0.5 rounded-full w-8 h-8"
+              className="sm:hidden ml-0.5 rounded-full size-8 text-zinc-600 dark:text-zinc-400"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               aria-label="Toggle menu"
               aria-expanded={isMenuOpen}
             >
               <svg
-                className="h-5 w-5"
+                className="size-5"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"

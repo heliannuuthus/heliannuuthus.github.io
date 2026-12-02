@@ -21,8 +21,8 @@ export default function Collapse({
         className="glass rounded-2xl overflow-hidden"
         classNames={{
           header:
-            "px-5 py-3.5 font-medium text-sm text-default-700 dark:text-default-300 hover:bg-zinc-500/5",
-          content: "px-5 pb-4 pt-1"
+            "px-5 py-3 font-medium text-sm text-default-700 dark:text-default-300 hover:bg-transparent",
+          content: "px-5 pb-4 pt-0.5"
         }}
         content={<div data-collapse-content="">{children}</div>}
       />

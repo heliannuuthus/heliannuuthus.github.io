@@ -1,6 +1,8 @@
 /* Shared glass/surface primitives. */
 
-.surface {
+.surface,
+.glass,
+.glass-subtle {
   --surface-opaque: #fdfdfd;
   background: rgba(255, 255, 255, 0.8);
   backdrop-filter: saturate(180%) blur(20px);
@@ -11,7 +13,9 @@
     0 8px 24px rgba(0, 0, 0, 0.03);
 }
 
-.dark .surface {
+.dark .surface,
+.dark .glass,
+.dark .glass-subtle {
   --surface-opaque: #242424;
   background: rgba(38, 38, 38, 0.72);
   box-shadow:
@@ -20,7 +24,9 @@
     0 8px 24px rgba(0, 0, 0, 0.2);
 }
 
-.surface-raised {
+.surface-raised,
+.hover\:surface-raised:hover,
+.group:hover .group-hover\:surface-raised {
   --surface-opaque: #fefefe;
   background: rgba(255, 255, 255, 0.92);
   backdrop-filter: saturate(180%) blur(20px);
@@ -31,7 +37,9 @@
     0 12px 40px rgba(0, 0, 0, 0.04);
 }
 
-.dark .surface-raised {
+.dark .surface-raised,
+.dark .hover\:surface-raised:hover,
+.dark .group:hover .group-hover\:surface-raised {
   --surface-opaque: #2a2a2a;
   background: rgba(44, 44, 44, 0.85);
   box-shadow:
@@ -40,7 +48,8 @@
     0 12px 40px rgba(0, 0, 0, 0.25);
 }
 
-.surface-overlay {
+.surface-overlay,
+.glass-heavy {
   background: rgba(255, 255, 255, 0.96);
   backdrop-filter: saturate(200%) blur(40px);
   -webkit-backdrop-filter: saturate(200%) blur(40px);
@@ -50,7 +59,8 @@
     0 24px 60px rgba(0, 0, 0, 0.06);
 }
 
-.dark .surface-overlay {
+.dark .surface-overlay,
+.dark .glass-heavy {
   background: rgba(36, 36, 36, 0.95);
   box-shadow:
     0 0 0 0.5px rgba(255, 255, 255, 0.1),
@@ -71,8 +81,3 @@
     0 0 0 0.5px rgba(255, 255, 255, 0.06),
     0 1px 3px rgba(0, 0, 0, 0.15);
 }
-
-/* Backward compat aliases. */
-.glass { @extend .surface; }
-.glass-subtle { @extend .surface; }
-.glass-heavy { @extend .surface-overlay; }

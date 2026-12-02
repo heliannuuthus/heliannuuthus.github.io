@@ -59,14 +59,14 @@ export default function CodeBlock({ preNode, language }: CodeBlockProps) {
             <Button
               size="icon-xs"
               variant="ghost"
-              className="w-7 h-7 min-w-7 backdrop-blur-md bg-white/60 dark:bg-white/10"
+              className="size-7 min-w-7 rounded-lg backdrop-blur-md bg-white/60 dark:bg-white/10"
               onClick={copy}
               aria-label="复制代码"
             >
               {copied ? (
-                <Check className="w-3.5 h-3.5 text-emerald-500" />
+                <Check className="size-3.5 text-emerald-500" />
               ) : (
-                <Copy className="w-3.5 h-3.5 text-default-500" />
+                <Copy className="size-3.5 text-default-500" />
               )}
             </Button>
           }

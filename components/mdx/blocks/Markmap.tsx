@@ -189,8 +189,8 @@ function ToolbarButton({
           onClick={onPress}
           className={
             active
-              ? "bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400"
-              : "text-default-500"
+              ? "size-7 rounded-lg bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400"
+              : "size-7 rounded-lg text-default-500"
           }
           aria-label={title}
         >
@@ -230,14 +230,14 @@ function Toolbar({
           title="思维导图"
           active={tab === "map"}
         >
-          <Eye size={15} />
+          <Eye className="size-[15px]" />
         </ToolbarButton>
         <ToolbarButton
           onPress={() => onTabChange("code")}
           title="源码"
           active={tab === "code"}
         >
-          <Code size={15} />
+          <Code className="size-[15px]" />
         </ToolbarButton>
       </div>
 
@@ -245,26 +245,26 @@ function Toolbar({
         {tab === "map" && (
           <>
             <ToolbarButton onPress={onZoomIn} title="放大">
-              <ZoomIn size={15} />
+              <ZoomIn className="size-[15px]" />
             </ToolbarButton>
             <ToolbarButton onPress={onZoomOut} title="缩小">
-              <ZoomOut size={15} />
+              <ZoomOut className="size-[15px]" />
             </ToolbarButton>
             <ToolbarButton onPress={onFit} title="适应">
-              <LocateFixed size={15} />
+              <LocateFixed className="size-[15px]" />
             </ToolbarButton>
             <Separator orientation="vertical" className="h-4 mx-1" />
             <ToolbarButton onPress={onDownload} title="下载图片">
-              <Download size={15} />
+              <Download className="size-[15px]" />
             </ToolbarButton>
           </>
         )}
         <ToolbarButton onPress={onCopy} title={tab === "map" ? "复制图片" : "复制源码"}>
-          <Copy size={15} />
+          <Copy className="size-[15px]" />
         </ToolbarButton>
         <Separator orientation="vertical" className="h-4 mx-1" />
         <ToolbarButton onPress={onFullscreen} title={isFullscreen ? "退出全屏" : "全屏"}>
-          {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+          {isFullscreen ? <Minimize2 className="size-[15px]" /> : <Maximize2 className="size-[15px]" />}
         </ToolbarButton>
       </div>
     </div>
