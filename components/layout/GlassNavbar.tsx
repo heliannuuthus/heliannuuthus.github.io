@@ -114,14 +114,21 @@ export default function GlassNavbar() {
   );
 
   return (
-    <div className="sticky top-3 z-40 w-full px-4 sm:px-6">
+    <div
+      className={cn(
+        "sticky top-0 z-40 w-full px-4 sm:px-6 pointer-events-none transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+        scrolled ? "pt-0" : "pt-3"
+      )}
+    >
       <nav
         className={cn(
-          "mx-auto w-full max-w-3xl backdrop-saturate-[1.8] backdrop-blur-xl transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-          isMenuOpen ? "rounded-3xl" : "rounded-full",
+          "pointer-events-auto mx-auto w-full max-w-3xl backdrop-saturate-[1.8] backdrop-blur-xl transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
           scrolled
-            ? "bg-white/88 dark:bg-zinc-900/86 shadow-[0_8px_28px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.06)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.45),0_0_0_0.5px_rgba(255,255,255,0.1)]"
-            : "bg-white/72 dark:bg-zinc-900/72 shadow-[0_2px_12px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.28),0_0_0_0.5px_rgba(255,255,255,0.06)]"
+            ? "rounded-t-none rounded-b-[26px] bg-white/88 dark:bg-zinc-900/88 shadow-[0_8px_28px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.06)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.45),0_0_0_0.5px_rgba(255,255,255,0.1)]"
+            : cn(
+                isMenuOpen ? "rounded-3xl" : "rounded-full",
+                "bg-white/72 dark:bg-zinc-900/72 shadow-[0_2px_12px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.28),0_0_0_0.5px_rgba(255,255,255,0.06)]"
+              )
         )}
       >
         <header ref={headerRef} className="relative flex h-14 items-center justify-between px-5 sm:px-6">
