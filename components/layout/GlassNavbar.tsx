@@ -20,31 +20,45 @@ const navItems = [
   { label: "Terms", href: "/terms" }
 ];
 
-function useScrolled(downAt = 8, upAt = 2) {
-  const [scrolled, setScrolled] = useState(false);
-  const ref = useRef(false);
+function useDockProgress(navRef: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
-    const onScroll = () => {
+    let raf = 0;
+
+    const update = () => {
+      raf = 0;
+      const nav = navRef.current;
+      if (!nav) return;
       const y = window.scrollY;
-      const next = ref.current ? y > upAt : y > downAt;
-      if (next !== ref.current) {
-        ref.current = next;
-        setScrolled(next);
+      // mt-3 = 12px: capsule naturally reaches y=0 at scrollY=12, then softly flattens top corners over 10..28px
+      const progress = Math.min(1, Math.max(0, (y - 10) / 18));
+      nav.style.setProperty("--dock", progress.toFixed(3));
+      if (progress > 0.35) {
+        nav.dataset.docked = "true";
+      } else {
+        delete nav.dataset.docked;
       }
     };
-    onScroll();
+
+    const onScroll = () => {
+      if (raf === 0) raf = requestAnimationFrame(update);
+    };
+
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [downAt, upAt]);
-  return scrolled;
+    return () => {
+      if (raf !== 0) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [navRef]);
 }
 
 export default function GlassNavbar() {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const scrolled = useScrolled();
 
+  const navRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLElement>(null);
+  useDockProgress(navRef);
   const logoRef = useRef<HTMLAnchorElement>(null);
   const tabRefs = useRef<Map<string, HTMLLIElement>>(new Map());
   const [indicator, setIndicator] = useState({ left: 0, width: 0, top: 0, height: 0 });
@@ -114,21 +128,29 @@ export default function GlassNavbar() {
   );
 
   return (
-    <div
-      className={cn(
-        "sticky top-0 z-40 w-full px-4 sm:px-6 pointer-events-none transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-        scrolled ? "pt-0" : "pt-3"
-      )}
-    >
+    <div className="sticky top-0 z-40 mt-3 w-full px-4 sm:px-6 pointer-events-none">
       <nav
+        ref={navRef}
+        style={{
+          borderTopLeftRadius: isMenuOpen
+            ? "24px"
+            : "calc((1 - var(--dock, 0)) * 28px)",
+          borderTopRightRadius: isMenuOpen
+            ? "24px"
+            : "calc((1 - var(--dock, 0)) * 28px)",
+          borderBottomLeftRadius: isMenuOpen
+            ? "24px"
+            : "calc(28px - var(--dock, 0) * 4px)",
+          borderBottomRightRadius: isMenuOpen
+            ? "24px"
+            : "calc(28px - var(--dock, 0) * 4px)"
+        }}
         className={cn(
-          "pointer-events-auto mx-auto w-full max-w-3xl backdrop-saturate-[1.8] backdrop-blur-xl transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-          scrolled
-            ? "rounded-t-none rounded-b-[26px] bg-white/88 dark:bg-zinc-900/88 shadow-[0_8px_28px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.06)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.45),0_0_0_0.5px_rgba(255,255,255,0.1)]"
-            : cn(
-                isMenuOpen ? "rounded-3xl" : "rounded-full",
-                "bg-white/72 dark:bg-zinc-900/72 shadow-[0_2px_12px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.28),0_0_0_0.5px_rgba(255,255,255,0.06)]"
-              )
+          "pointer-events-auto mx-auto w-full max-w-3xl backdrop-saturate-[1.8] backdrop-blur-xl",
+          "bg-white/74 dark:bg-zinc-900/74 data-[docked=true]:bg-white/90 dark:data-[docked=true]:bg-zinc-900/88",
+          "shadow-[0_2px_12px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.28),0_0_0_0.5px_rgba(255,255,255,0.06)]",
+          "data-[docked=true]:shadow-[0_8px_28px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.06)] dark:data-[docked=true]:shadow-[0_10px_32px_rgba(0,0,0,0.45),0_0_0_0.5px_rgba(255,255,255,0.1)]",
+          "transition-[border-radius,background-color,box-shadow] duration-150 ease-out motion-reduce:transition-none"
         )}
       >
         <header ref={headerRef} className="relative flex h-14 items-center justify-between px-5 sm:px-6">
