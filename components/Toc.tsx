@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback, useRef } from "react";
-import { Button } from "@heroui/react/button";
+import { Button } from "@heliannuuthus/ui";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { TocItem } from "@/lib/toc";
@@ -97,11 +97,10 @@ function TocNode({
       >
         {hasChildren && (
           <Button
-            isIconOnly
-            size="sm"
+            size="icon-xs"
             variant="ghost"
             className="shrink-0 w-4 h-4 min-w-4 mr-0.5 text-zinc-400 dark:text-zinc-500"
-            onPress={() => toggle(item.id)}
+            onClick={() => toggle(item.id)}
             aria-label={isCollapsed ? "Expand" : "Collapse"}
           >
             <ChevronRight

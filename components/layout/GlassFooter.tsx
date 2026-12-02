@@ -1,7 +1,6 @@
 "use client";
 
-import { Button } from "@heroui/react/button";
-import { Link as HeroLink } from "@heroui/react/link";
+import { Button } from "@heliannuuthus/ui";
 import { cn } from "@/lib/cn";
 import dayjs from "@/lib/dayjs";
 import ShinyText from "@/components/ShinyText";
@@ -110,7 +109,7 @@ export default function GlassFooter() {
             </Link>
 
             <div className="flex items-center gap-3 mt-1">
-              <HeroLink
+              <a
                 href="https://github.com/heliannuuthus"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -118,7 +117,7 @@ export default function GlassFooter() {
                 aria-label="GitHub"
               >
                 <GitHubIcon className="w-[18px] h-[18px]" />
-              </HeroLink>
+              </a>
             </div>
 
             <div
@@ -145,29 +144,29 @@ export default function GlassFooter() {
               &copy; {dayjs().year()} heliannuuthus
               <span className="mx-1.5 text-default-300">&middot;</span>
               Built with{" "}
-              <HeroLink
+              <a
                 href="https://nextjs.org"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-xs text-default-400 hover:text-emerald-500 transition-colors underline-offset-2 hover:underline"
               >
                 Next.js
-              </HeroLink>
+              </a>
               {" & "}
-              <HeroLink
-                href="https://heroui.com"
+              <a
+                href="https://ui.heliannuuthus.com"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-xs text-default-400 hover:text-emerald-500 transition-colors underline-offset-2 hover:underline"
               >
-                HeroUI
-              </HeroLink>
+                @heliannuuthus/ui
+              </a>
             </p>
 
             <Button
               variant="ghost"
               size="sm"
-              onPress={scrollToTop}
+              onClick={scrollToTop}
               className={cn(
                 "text-xs text-default-400 hover:text-emerald-500 transition-all duration-500",
                 showTopBtn

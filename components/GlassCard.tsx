@@ -1,4 +1,5 @@
-import { Card } from "@heroui/react/card";
+"use client";
+import { Card } from "@heliannuuthus/ui";
 import { cn } from "@/lib/cn";
 
 interface GlassCardProps {
@@ -20,23 +21,26 @@ export default function GlassCard({
 }: GlassCardProps) {
   return (
     <Card
+      variant="ghost"
+      header={
+        title || description
+          ? { title: title ?? null, description }
+          : undefined
+      }
+      footer={footer}
       className={cn(
-        "surface rounded-[20px]",
+        "surface rounded-[20px] gap-0 py-0",
         hoverable &&
           "hover:surface-raised hover:-translate-y-0.5 transition-all duration-500 ease-[cubic-bezier(.23,1,.32,1)]",
         className
       )}
+      classNames={{
+        header: "px-7 pt-6 pb-0",
+        content: "px-7 py-6",
+        footer: "px-7 pb-6 pt-0"
+      }}
     >
-      {(title || description) && (
-        <Card.Header className="px-7 pt-6 pb-0">
-          {title && <Card.Title>{title}</Card.Title>}
-          {description && (
-            <Card.Description>{description}</Card.Description>
-          )}
-        </Card.Header>
-      )}
-      <Card.Content className="px-7 py-6">{children}</Card.Content>
-      {footer && <Card.Footer className="px-7 pb-6 pt-0">{footer}</Card.Footer>}
+      {children}
     </Card>
   );
 }

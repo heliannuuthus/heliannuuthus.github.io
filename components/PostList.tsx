@@ -4,8 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import type { Author, PostMeta } from "@/lib/content";
 import dayjs from "@/lib/dayjs";
-import { Chip } from "@heroui/react/chip";
-import { Separator } from "@heroui/react/separator";
+import { Separator, Tag } from "@heliannuuthus/ui";
 import { X } from "lucide-react";
 import Link from "next/link";
 import PostCard from "@/components/PostCard";
@@ -105,14 +104,14 @@ export default function PostList({
             Filtered by
           </span>
           {activeAuthor && (
-            <Chip size="sm" variant="soft" color="accent">
-              <Chip.Label>{activeAuthor}</Chip.Label>
-            </Chip>
+            <Tag type="primary" className="rounded-full text-xs">
+              {activeAuthor}
+            </Tag>
           )}
           {activeTag && (
-            <Chip size="sm" variant="soft">
-              <Chip.Label>{activeTag}</Chip.Label>
-            </Chip>
+            <Tag type="default" className="rounded-full text-xs">
+              {activeTag}
+            </Tag>
           )}
           <Link
             href={basePath}

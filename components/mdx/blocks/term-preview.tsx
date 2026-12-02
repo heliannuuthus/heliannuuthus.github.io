@@ -1,6 +1,6 @@
 "use client";
 
-import { Popover } from "@heroui/react/popover";
+import { Popover } from "@heliannuuthus/ui";
 import Link from "next/link";
 
 interface TermPreviewProps {
@@ -33,10 +33,14 @@ export default function TermPreview({
   }
 
   return (
-    <Popover>
-      <Popover.Trigger className="!inline">{trigger}</Popover.Trigger>
-      <Popover.Content placement="bottom" shouldFlip className="rounded-2xl overflow-hidden p-0 border-none shadow-none bg-transparent">
-        <Popover.Dialog className="outline-none w-80 surface-overlay rounded-2xl overflow-hidden">
+    <Popover
+      side="bottom"
+      trigger={trigger}
+      classNames={{
+        content: "rounded-2xl overflow-hidden p-0 border-none shadow-none bg-transparent w-auto"
+      }}
+      content={
+        <div className="outline-none w-80 surface-overlay rounded-2xl overflow-hidden">
           <div className="px-5 pt-5 pb-4">
             <h4 className="text-[15px] font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
               {title || slug}
@@ -73,8 +77,8 @@ export default function TermPreview({
               编辑词条
             </Link>
           </div>
-        </Popover.Dialog>
-      </Popover.Content>
-    </Popover>
+        </div>
+      }
+    />
   );
 }

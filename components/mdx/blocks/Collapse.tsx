@@ -1,6 +1,6 @@
 "use client";
 
-import { Disclosure } from "@heroui/react/disclosure";
+import { Collapsible } from "@heliannuuthus/ui";
 
 interface CollapseProps {
   title?: string;
@@ -13,17 +13,7 @@ export default function Collapse({
 }: CollapseProps) {
   return (
     <div className="my-6">
-      <Disclosure>
-        <Disclosure.Heading>
-          <Disclosure.Trigger>
-            <Disclosure.Indicator />
-            {title}
-          </Disclosure.Trigger>
-        </Disclosure.Heading>
-        <Disclosure.Content>
-          <Disclosure.Body>{children}</Disclosure.Body>
-        </Disclosure.Content>
-      </Disclosure>
+      <Collapsible header={title} content={children} />
     </div>
   );
 }

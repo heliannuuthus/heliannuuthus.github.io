@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
-import { Button } from "@heroui/react/button";
+import { Button } from "@heliannuuthus/ui";
 import { cn } from "@/lib/cn";
 import { usePreferences } from "@/lib/preferences";
 
@@ -138,12 +138,11 @@ function FontSizeStepper({
       <span className="text-xs text-default-600">{label}</span>
       <div className="flex items-center gap-1.5">
         <Button
-          isIconOnly
-          size="sm"
+          size="icon-xs"
           variant="ghost"
           className="w-6 h-6 min-w-6 rounded-lg text-xs"
-          isDisabled={value <= min}
-          onPress={() => onChange(value - 1)}
+          disabled={value <= min}
+          onClick={() => onChange(value - 1)}
           aria-label={`减小${label}`}
         >
           −
@@ -152,12 +151,11 @@ function FontSizeStepper({
           {value}
         </span>
         <Button
-          isIconOnly
-          size="sm"
+          size="icon-xs"
           variant="ghost"
           className="w-6 h-6 min-w-6 rounded-lg text-xs"
-          isDisabled={value >= max}
-          onPress={() => onChange(value + 1)}
+          disabled={value >= max}
+          onClick={() => onChange(value + 1)}
           aria-label={`增大${label}`}
         >
           +
