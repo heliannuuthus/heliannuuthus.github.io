@@ -6,9 +6,14 @@ import { cn } from "@/lib/cn";
 import dayjs from "@/lib/dayjs";
 import { Pagination } from "@heliannuuthus/ui";
 import SpotlightCard from "@/components/SpotlightCard";
-import { ArrowUpRight, CalendarDays, Feather } from "lucide-react";
-import Image from "next/image";
+import { ArrowUpRight, CalendarDays, Feather, RotateCcw } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
+import type { PaperCrumpleState } from "@/components/PaperCrumple";
+
+const PaperCrumple = dynamic(() => import("@/components/PaperCrumple"), {
+  ssr: false
+});
 
 const PAGE_SIZE = 10;
 
@@ -140,11 +145,15 @@ function EssayTimelineCard({
   entry: EssayEntry;
   index: number;
 }) {
+  const [paperState, setPaperState] = useState<PaperCrumpleState>("flat");
+  const [resetKey, setResetKey] = useState(0);
+
   const empty = entry.content.trim().length === 0;
   const monthDay = formatDate(entry.date);
   const weekday = formatWeekday(entry.date);
   const longDate = formatLongDate(entry.date);
   const excerpt = cleanExcerpt(entry.content);
+  const seed = Number(entry.slug.slice(-4)) || index + 7;
 
   return (
     <article
@@ -158,12 +167,15 @@ function EssayTimelineCard({
         <div className="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-500/70 shadow-[0_0_18px_rgba(16,185,129,0.45)]" />
       </div>
 
-      <Link href={`/essay/${entry.slug}`} className="block group">
+      <div className="block group">
         <SpotlightCard className="essay-note-card overflow-hidden rounded-[22px]">
-          <div className="relative grid min-h-[260px] overflow-hidden rounded-[22px] surface transition-all duration-500 ease-[cubic-bezier(.23,1,.32,1)] group-hover:surface-raised group-hover:-translate-y-1 md:grid-cols-[minmax(0,1.04fr)_minmax(260px,0.96fr)]">
+          <div className="relative grid min-h-[288px] overflow-hidden rounded-[22px] surface transition-all duration-500 ease-[cubic-bezier(.23,1,.32,1)] group-hover:surface-raised md:grid-cols-[minmax(0,1fr)_minmax(290px,1fr)]">
             <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent" />
 
-            <div className="relative flex flex-col justify-between gap-9 p-6 sm:p-8">
+            <Link
+              href={`/essay/${entry.slug}`}
+              className="group/link relative flex flex-col justify-between gap-9 p-6 sm:p-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500/40"
+            >
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600 dark:bg-emerald-400/10 dark:text-emerald-300">
@@ -208,31 +220,67 @@ function EssayTimelineCard({
                 <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-400 dark:text-zinc-600">
                   #{entry.slug}
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-emerald-600 transition-transform duration-300 group-hover:translate-x-0.5 dark:text-emerald-300">
+                <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-emerald-600 transition-transform duration-300 group-hover/link:translate-x-0.5 dark:text-emerald-300">
                   读这一天
                   <ArrowUpRight size={15} />
                 </span>
               </div>
-            </div>
+            </Link>
 
-            <div className="relative min-h-[210px] overflow-hidden border-t border-black/[0.04] md:border-l md:border-t-0 dark:border-white/[0.06]">
-              <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.12),transparent_42%),radial-gradient(circle_at_20%_12%,rgba(16,185,129,0.18),transparent_36%)]" />
-              <div className="relative h-full min-h-[210px] overflow-hidden">
-                <div className="absolute inset-4 overflow-hidden rounded-[18px] shadow-[0_18px_50px_rgba(0,0,0,0.14)] transition-transform duration-700 ease-out group-hover:scale-[1.025] dark:shadow-[0_18px_50px_rgba(0,0,0,0.38)]">
-                  <Image
-                    src={`/covers/${entry.slug}.png`}
-                    alt={monthDay}
-                    fill
-                    loading="lazy"
-                    className="object-cover"
-                    sizes="(max-width: 768px) 100vw, 38vw"
-                  />
-                </div>
+            <div className="relative min-h-[288px] overflow-hidden border-t border-black/[0.04] md:border-l md:border-t-0 dark:border-white/[0.06] bg-[radial-gradient(circle_at_30%_20%,rgba(16,185,129,0.08),transparent_55%)]">
+              <PaperCrumple
+                src={`/covers/${entry.slug}.png`}
+                alt={`${longDate} 随笔纸页`}
+                width={360}
+                height={189}
+                sceneHeight={288}
+                imageFit="cover"
+                releaseBehavior="creased"
+                crumpleAmount={0.86}
+                crumpleDuration={0.55}
+                releaseDuration={0.42}
+                foldCount={6}
+                foldSharpness={0.62}
+                wrinkleDepth={0.7}
+                creaseStrength={0.28}
+                paperColor="#f6f3eb"
+                paperTexture={0.08}
+                shadow
+                shadowOpacity={0.1}
+                draggable
+                dragRotation={10}
+                dragRadius={120}
+                returnToOrigin
+                seed={seed}
+                detail={48}
+                resetKey={resetKey}
+                onStateChange={setPaperState}
+              />
+
+              <div className="pointer-events-none absolute inset-x-3.5 bottom-3 flex items-center justify-between gap-2">
+                <span className="font-mono text-[10.5px] tracking-wider text-zinc-400/90 dark:text-zinc-500">
+                  {paperState === "holding"
+                    ? "揉皱中…"
+                    : paperState === "creased" || paperState === "crumpled"
+                      ? "已留折痕"
+                      : "按住揉皱 · 拖拽"}
+                </span>
+
+                {(paperState === "creased" || paperState === "crumpled") && (
+                  <button
+                    type="button"
+                    onClick={() => setResetKey((k) => k + 1)}
+                    className="pointer-events-auto inline-flex items-center gap-1 rounded-full surface-overlay px-2.5 py-1 text-[11px] font-medium text-zinc-600 dark:text-zinc-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
+                  >
+                    <RotateCcw className="size-3" />
+                    展平
+                  </button>
+                )}
               </div>
             </div>
           </div>
         </SpotlightCard>
-      </Link>
+      </div>
     </article>
   );
 }

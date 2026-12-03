@@ -6,6 +6,7 @@ import dayjs from "@/lib/dayjs";
 import ShinyText from "@/components/ShinyText";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const mottos = [
@@ -20,6 +21,7 @@ const mottos = [
 ];
 
 export default function GlassFooter() {
+  const pathname = usePathname();
   const [mottoIndex, setMottoIndex] = useState(0);
   const [isFading, setIsFading] = useState(false);
   const [showTopBtn, setShowTopBtn] = useState(false);
@@ -63,6 +65,8 @@ export default function GlassFooter() {
   const scrollToTop = useCallback(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
+
+  if (pathname === "/terms") return null;
 
   return (
     <footer ref={footerRef} className="w-full mt-auto">
