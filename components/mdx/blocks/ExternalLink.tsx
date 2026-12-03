@@ -42,12 +42,11 @@ export default function ExternalLink({
 
   return (
     <Popover
-      triggerMode="hover"
-      delay={120}
-      closeDelay={150}
+      mode="hover"
+      delay={{ open: 120, close: 150 }}
       side="bottom"
-      sideOffset={8}
-      classNames={{
+      offset={{ side: 8 }}
+      classes={{
         content:
           "w-72 gap-0 p-0 rounded-2xl overflow-hidden bg-white/98 dark:bg-zinc-900/98 backdrop-blur-2xl shadow-xl ring-1 ring-black/5 dark:ring-white/10"
       }}

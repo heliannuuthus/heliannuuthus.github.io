@@ -21,12 +21,12 @@ export default function Hint({ title, children }: HintProps) {
 
   return (
     <Tooltip
-      delay={0}
-      side="top"
-      sideOffset={6}
-      trigger={trigger}
+      delay={{ open: 0 }}
+      placement="top"
       content={title}
-      classNames={{ content: "max-w-64 text-xs leading-relaxed" }}
-    />
+      classes={{ content: "max-w-64 text-xs leading-relaxed" }}
+    >
+      {trigger}
+    </Tooltip>
   );
 }

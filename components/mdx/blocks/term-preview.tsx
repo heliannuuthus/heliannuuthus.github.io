@@ -42,9 +42,9 @@ export default function TermPreview({
   return (
     <Popover
       side="bottom"
-      sideOffset={8}
+      offset={{ side: 8 }}
       trigger={trigger}
-      classNames={{
+      classes={{
         content:
           "w-80 gap-0 rounded-2xl overflow-hidden p-0 bg-white/98 dark:bg-zinc-900/98 backdrop-blur-2xl shadow-xl ring-1 ring-black/5 dark:ring-white/10"
       }}

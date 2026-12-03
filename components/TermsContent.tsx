@@ -65,7 +65,7 @@ function FocusDialog({
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
-      classNames={{
+      classes={{
         content:
           "p-0 gap-0 overflow-hidden rounded-2xl surface-overlay max-h-[85vh] flex flex-col"
       }}

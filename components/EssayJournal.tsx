@@ -122,8 +122,8 @@ export default function EssayJournal({
       {totalPages > 1 && (
         <div className="flex justify-center pt-4">
           <Pagination
-            current={page}
-            pageCount={totalPages}
+            page={page}
+            pages={totalPages}
             onChange={(nextPage) => goToPage(nextPage)}
             hideOnSinglePage
           />

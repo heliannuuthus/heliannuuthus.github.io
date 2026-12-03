@@ -181,24 +181,21 @@ function ToolbarButton({
   active?: boolean;
 }) {
   return (
-    <Tooltip
-      content={title}
-      trigger={
-        <Button
-          size="icon-xs"
-          variant={active ? "secondary" : "ghost"}
-          onClick={onPress}
-          className={
-            active
-              ? "size-7 rounded-lg bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400"
-              : "size-7 rounded-lg text-default-500"
-          }
-          aria-label={title}
-        >
-          {children}
-        </Button>
-      }
-    />
+    <Tooltip content={title}>
+      <Button
+        size="icon-xs"
+        variant={active ? "secondary" : "ghost"}
+        onClick={onPress}
+        className={
+          active
+            ? "size-7 rounded-lg bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400"
+            : "size-7 rounded-lg text-default-500"
+        }
+        aria-label={title}
+      >
+        {children}
+      </Button>
+    </Tooltip>
   );
 }
 
@@ -395,8 +392,8 @@ function FullscreenOverlay({
       onOpenChange={(nextOpen) => {
         if (!nextOpen) onClose();
       }}
-      showCloseButton={false}
-      classNames={{
+      closable={false}
+      classes={{
         content: "p-0 gap-0 overflow-hidden rounded-2xl flex flex-col"
       }}
       styles={{
