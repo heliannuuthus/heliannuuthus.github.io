@@ -59,7 +59,7 @@ export default function ArticleHeader({
                 size="sm"
                 src={firstAuthor.image_url}
                 alt={firstAuthor.name}
-                fallback={firstAuthor.name.charAt(0)}
+                fallback={{ children: firstAuthor.name.charAt(0) }}
                 className="ring-2 ring-white dark:ring-zinc-800 shadow-sm"
               />
             )}

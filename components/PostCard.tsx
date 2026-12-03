@@ -38,7 +38,7 @@ export default function PostCard({ post, authors, basePath }: PostCardProps) {
             "surface rounded-2xl px-6 py-5 gap-0 text-base transition-all duration-500 ease-[cubic-bezier(.23,1,.32,1)] group-hover:surface-raised group-hover:-translate-y-0.5",
             post.draft && "border-l-[3px] border-dashed border-amber-400/60 dark:border-amber-500/40 opacity-75 group-hover:opacity-100"
           )}
-          classNames={{ content: "flex flex-col gap-3 p-0" }}
+          classes={{ content: "flex flex-col gap-3 p-0" }}
         >
             <h3 className="text-[17px] font-semibold leading-snug tracking-tight text-zinc-900 dark:text-zinc-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors duration-300">
               {post.draft && (

@@ -52,7 +52,7 @@ export default function HtmlContent({ html }: { html: string }) {
           if (!open) setPreview(null);
         }}
         title={preview?.alt || "图片预览"}
-        classNames={{
+        classes={{
           content: "p-4 sm:p-6"
         }}
         styles={{

@@ -19,7 +19,7 @@ export default function Collapse({
         defaultOpen={defaultOpen}
         header={title}
         className="glass rounded-2xl overflow-hidden"
-        classNames={{
+        classes={{
           header:
             "px-5 py-3 font-medium text-sm text-default-700 dark:text-default-300 hover:bg-transparent",
           content: "px-5 pb-4 pt-0.5"
