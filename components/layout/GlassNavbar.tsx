@@ -1,7 +1,9 @@
 "use client";
 
 import { Button } from "@heliannuuthus/ui";
+import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/cn";
+import SearchDialog from "@/components/SearchDialog";
 import ShinyText from "@/components/ShinyText";
 import Image from "next/image";
 import Link from "next/link";
@@ -178,7 +180,7 @@ export default function GlassNavbar() {
               alt="heliannuuthus"
               width={26}
               height={26}
-              className="rounded-md object-contain"
+              className="size-[26px] rounded-md object-contain"
             />
             <span
               className={cn(
@@ -218,14 +220,7 @@ export default function GlassNavbar() {
           </ul>
 
           <div className="flex items-center gap-1.5">
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              className="rounded-full size-8 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
-              aria-label="搜索"
-            >
-              <SearchIcon className="size-[18px]" />
-            </Button>
+            <SearchDialog />
             <Button
               href="https://github.com/heliannuuthus"
               target="_blank"
@@ -245,28 +240,11 @@ export default function GlassNavbar() {
               aria-label="Toggle menu"
               aria-expanded={isMenuOpen}
             >
-              <svg
-                className="size-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                {isMenuOpen ? (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                ) : (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 6h16M4 12h16M4 18h16"
-                  />
-                )}
-              </svg>
+              {isMenuOpen ? (
+                <X className="size-5" />
+              ) : (
+                <Menu className="size-5" />
+              )}
             </Button>
           </div>
         </header>
@@ -298,24 +276,6 @@ export default function GlassNavbar() {
         )}
       </nav>
     </div>
-  );
-}
-
-function SearchIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      fill="none"
-      viewBox="0 0 24 24"
-      strokeWidth={1.5}
-      stroke="currentColor"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
-      />
-    </svg>
   );
 }
 

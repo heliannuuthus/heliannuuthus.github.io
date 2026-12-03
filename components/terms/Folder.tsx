@@ -539,7 +539,7 @@ const createGlass = (canvas: HTMLCanvasElement): GlassRenderer | null => {
     premultipliedAlpha: true,
     antialias: true
   });
-  if (!gl) return null;
+  if (!gl || gl.isContextLost()) return null;
   const paint = link(gl, VERTEX, PAINT, [...PLACED, "uImage", "uAlpha"]);
   const blur = link(gl, SCREEN, BLUR, ["uImage", "uStep", "uSigma"]);
   const glass = link(gl, VERTEX, GLASS, [
@@ -742,18 +742,20 @@ const createGlass = (canvas: HTMLCanvasElement): GlassRenderer | null => {
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     },
     dispose() {
-      textures.forEach((texture) => gl.deleteTexture(texture));
+      if (!gl.isContextLost()) {
+        textures.forEach((texture) => gl.deleteTexture(texture));
+        targets.forEach((target) => {
+          gl.deleteTexture(target.texture);
+          gl.deleteFramebuffer(target.frame);
+        });
+        gl.deleteBuffer(buffer);
+        gl.deleteVertexArray(vao);
+        gl.deleteProgram(paint.program);
+        gl.deleteProgram(blur.program);
+        gl.deleteProgram(glass.program);
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+      }
       textures.clear();
-      targets.forEach((target) => {
-        gl.deleteTexture(target.texture);
-        gl.deleteFramebuffer(target.frame);
-      });
-      gl.deleteBuffer(buffer);
-      gl.deleteVertexArray(vao);
-      gl.deleteProgram(paint.program);
-      gl.deleteProgram(blur.program);
-      gl.deleteProgram(glass.program);
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
     }
   };
 };
@@ -1219,7 +1221,8 @@ const Folder = ({
   const groundRef = useRef<HTMLSpanElement>(null);
   const castRef = useRef<HTMLSpanElement>(null);
   const shadeRef = useRef<HTMLSpanElement>(null);
-  const glassRef = useRef<HTMLCanvasElement>(null);
+  const glassHostRef = useRef<HTMLDivElement>(null);
+  const glassRef = useRef<HTMLCanvasElement | null>(null);
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
   const measureRef = useRef<HTMLSpanElement>(null);
   const engineRef = useRef<EngineHandle | null>(null);
@@ -1314,7 +1317,7 @@ const Folder = ({
       ],
       backTone.map((v) => v / 255) as [number, number, number]
     ] as [[number, number, number], [number, number, number]],
-    content: `${mode}|${scale}|${paperColor}|${color}|${g.tabX}|${g.tabW}`,
+    content: `${mode}|${scale}|${paperColor}|${color}|${theme}|${g.tabX}|${g.tabW}`,
     depth: Math.round(Math.max(g.w, g.h) * 5),
     view,
     g
@@ -1352,7 +1355,7 @@ const Folder = ({
         ],
         backTone.map((v) => v / 255) as [number, number, number]
       ],
-      content: `${mode}|${scale}|${paperColor}|${color}|${g.tabX}|${g.tabW}`,
+      content: `${mode}|${scale}|${paperColor}|${color}|${theme}|${g.tabX}|${g.tabW}`,
       depth: Math.round(Math.max(g.w, g.h) * 5),
       view,
       g
@@ -1789,10 +1792,11 @@ const Folder = ({
           item.alpha.value < 0.995 ? Math.max(0, item.alpha.value).toFixed(3) : "";
       });
 
+      const host = glassHostRef.current;
       const canvas = glassRef.current;
       const renderer = rendererRef.current;
-      if (!canvas || !renderer || !s.glass) return;
-      canvas.style.zIndex = frontZ;
+      if (!host || !canvas || !renderer || !s.glass) return;
+      host.style.zIndex = frontZ;
       refreshContent(renderer, s);
       const layers: GlassScene["layers"] = [];
       if (!flipped) {
@@ -2478,26 +2482,67 @@ const Folder = ({
 
   useEffect(() => {
     if (!useWebglGlass) {
+      rendererRef.current = null;
+      glassRef.current = null;
       setGpu(false);
       return undefined;
     }
-    const canvas = glassRef.current;
-    if (!canvas) return undefined;
-    const renderer = createGlass(canvas);
-    if (!renderer) return undefined;
-    rendererRef.current = renderer;
-    setGpu(true);
+    const host = glassHostRef.current;
+    if (!host) return undefined;
+
+    const canvas = document.createElement("canvas");
+    canvas.style.display = "block";
+    canvas.style.width = "100%";
+    canvas.style.height = "100%";
+    canvas.style.pointerEvents = "none";
+
+    let disposed = false;
+
     const onLost = (event: Event) => {
       event.preventDefault();
       rendererRef.current = null;
-      setGpu(false);
+      if (!disposed) {
+        canvas.style.visibility = "hidden";
+        setGpu(false);
+      }
     };
+
+    const onRestored = () => {
+      if (disposed) return;
+      const nextRenderer = createGlass(canvas);
+      if (!nextRenderer) return;
+      rendererRef.current = nextRenderer;
+      canvas.style.visibility = "visible";
+      setGpu(true);
+      engineRef.current?.invalidate();
+    };
+
     canvas.addEventListener("webglcontextlost", onLost);
-    engineRef.current?.invalidate();
-    return () => {
+    canvas.addEventListener("webglcontextrestored", onRestored);
+
+    const renderer = createGlass(canvas);
+    if (!renderer) {
       canvas.removeEventListener("webglcontextlost", onLost);
-      renderer.dispose();
-      if (rendererRef.current === renderer) rendererRef.current = null;
+      canvas.removeEventListener("webglcontextrestored", onRestored);
+      setGpu(false);
+      return undefined;
+    }
+
+    host.replaceChildren(canvas);
+    glassRef.current = canvas;
+    rendererRef.current = renderer;
+    setGpu(true);
+    engineRef.current?.invalidate();
+
+    return () => {
+      disposed = true;
+      const activeRenderer = rendererRef.current;
+      rendererRef.current = null;
+      if (glassRef.current === canvas) glassRef.current = null;
+      canvas.remove();
+      activeRenderer?.dispose();
+      canvas.removeEventListener("webglcontextlost", onLost);
+      canvas.removeEventListener("webglcontextrestored", onRestored);
       setGpu(false);
     };
   }, [useWebglGlass]);
@@ -2677,15 +2722,16 @@ const Folder = ({
         </div>
 
         {useWebglGlass && (
-          <canvas
-            ref={glassRef}
+          <div
+            ref={glassHostRef}
             className="folder-glass"
             aria-hidden="true"
             style={{
               left: view.x,
               top: view.y,
               width: view.width,
-              height: view.height
+              height: view.height,
+              visibility: gpu ? "visible" : "hidden"
             }}
           />
         )}

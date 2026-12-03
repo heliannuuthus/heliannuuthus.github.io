@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Spinner } from "@heliannuuthus/ui";
+import { Button, Spinner } from "@heliannuuthus/ui";
 import {
   ArrowLeft,
   ArrowRight,
@@ -132,14 +132,14 @@ export default function TermReaderPanel({
 
       {/* Sticky Top Action Bar */}
       <div className="px-4 sm:px-6 py-3.5 border-b border-black/[0.05] dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-2.5 shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={onBackToList}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.07] dark:hover:bg-white/[0.1] text-[12px] font-medium text-zinc-700 dark:text-zinc-200 transition-colors cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1 text-[12px] font-medium text-zinc-500 dark:text-zinc-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer shrink-0"
           >
             <ArrowLeft className="size-3.5" />
-            返回列表
+            返回
           </button>
 
           <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
@@ -179,14 +179,15 @@ export default function TermReaderPanel({
             <SquarePen className="size-3" />
             编辑 {term.sourceFile}
           </a>
-          <button
-            type="button"
+          <Button
+            size="icon-xs"
+            variant="ghost"
             onClick={onCloseAll}
             aria-label="收起侧栏"
-            className="inline-flex items-center justify-center size-7 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
+            className="size-7 min-w-7 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
           >
             <X className="size-3.5" />
-          </button>
+          </Button>
         </div>
       </div>
 

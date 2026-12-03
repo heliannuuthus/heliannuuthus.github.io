@@ -16,7 +16,15 @@ export function faviconUrl(domain: string): string {
 }
 
 export function thumbnailUrl(href: string): string {
-  return `https://image.thum.io/get/width/512/crop/288/${encodeURI(href)}`;
+  const params = new URLSearchParams({
+    url: href,
+    screenshot: "true",
+    meta: "false",
+    embed: "screenshot.url",
+    "viewport.width": "1280",
+    "viewport.height": "720"
+  });
+  return `https://api.microlink.io/?${params.toString()}`;
 }
 
 export function parseUrl(href: string): { domain: string; displayUrl: string } | null {

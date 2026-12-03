@@ -98,7 +98,7 @@ export default function GlassFooter() {
                   alt="heliannuuthus"
                   width={64}
                   height={64}
-                  className="rounded-2xl object-contain transition-all duration-700 ease-[cubic-bezier(.23,1,.32,1)] group-hover:scale-105"
+                  className="size-16 rounded-2xl object-contain transition-all duration-700 ease-[cubic-bezier(.23,1,.32,1)] group-hover:scale-105"
                 />
                 <div className="absolute -inset-1.5 rounded-full bg-emerald-500/0 group-hover:bg-emerald-500/8 transition-colors duration-500" />
               </div>

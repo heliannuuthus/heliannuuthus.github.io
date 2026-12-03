@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
-import { Button } from "@heliannuuthus/ui";
+import { Button, Segmented, Separator, Switch } from "@heliannuuthus/ui";
+import { Minus, Monitor, Moon, Plus, Sun, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { usePreferences } from "@/lib/preferences";
 
@@ -89,33 +90,20 @@ function IceSunflower({ className }: { className?: string }) {
 function ToggleRow({
   label,
   checked,
-  onChange,
+  onChange
 }: {
   label: string;
   checked: boolean;
-  onChange: () => void;
+  onChange: (checked: boolean) => void;
 }) {
   return (
-    <label className="flex items-center justify-between cursor-pointer group/toggle">
+    <label className="flex items-center justify-between cursor-pointer select-none">
       <span className="text-xs text-zinc-600 dark:text-zinc-300">{label}</span>
-      <button
-        role="switch"
-        aria-checked={checked}
-        onClick={onChange}
-        className={cn(
-          "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors duration-200",
-          checked
-            ? "bg-emerald-500 dark:bg-emerald-600"
-            : "bg-zinc-200 dark:bg-zinc-700"
-        )}
-      >
-        <span
-          className={cn(
-            "inline-block h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform duration-200",
-            checked ? "translate-x-4" : "translate-x-0.5"
-          )}
-        />
-      </button>
+      <Switch
+        checked={checked}
+        onChange={onChange}
+        className="data-[unchecked]:bg-zinc-200 dark:data-[unchecked]:bg-zinc-700"
+      />
     </label>
   );
 }
@@ -125,7 +113,7 @@ function FontSizeStepper({
   value,
   onChange,
   min,
-  max,
+  max
 }: {
   label: string;
   value: number;
@@ -140,12 +128,12 @@ function FontSizeStepper({
         <Button
           size="icon-xs"
           variant="ghost"
-          className="size-6 min-w-6 rounded-lg text-xs text-zinc-600 dark:text-zinc-300"
+          className="size-6 min-w-6 rounded-lg text-zinc-600 dark:text-zinc-300"
           disabled={value <= min}
           onClick={() => onChange(value - 1)}
           aria-label={`减小${label}`}
         >
-          −
+          <Minus className="size-3" />
         </Button>
         <span className="text-xs font-mono w-6 text-center tabular-nums text-zinc-700 dark:text-zinc-200">
           {value}
@@ -153,12 +141,12 @@ function FontSizeStepper({
         <Button
           size="icon-xs"
           variant="ghost"
-          className="size-6 min-w-6 rounded-lg text-xs text-zinc-600 dark:text-zinc-300"
+          className="size-6 min-w-6 rounded-lg text-zinc-600 dark:text-zinc-300"
           disabled={value >= max}
           onClick={() => onChange(value + 1)}
           aria-label={`增大${label}`}
         >
-          +
+          <Plus className="size-3" />
         </Button>
       </div>
     </div>
@@ -174,15 +162,15 @@ export default function SettingsWidget() {
   const { theme, setTheme } = useTheme();
 
   const codeWrap = usePreferences((s) => s.codeWrap);
-  const toggleCodeWrap = usePreferences((s) => s.toggleCodeWrap);
+  const setCodeWrap = usePreferences((s) => s.setCodeWrap);
   const codeFontSize = usePreferences((s) => s.codeFontSize);
   const setCodeFontSize = usePreferences((s) => s.setCodeFontSize);
   const articleFontSize = usePreferences((s) => s.articleFontSize);
   const setArticleFontSize = usePreferences((s) => s.setArticleFontSize);
   const lineNumbers = usePreferences((s) => s.lineNumbers);
-  const toggleLineNumbers = usePreferences((s) => s.toggleLineNumbers);
+  const setLineNumbers = usePreferences((s) => s.setLineNumbers);
   const tocVisible = usePreferences((s) => s.tocVisible);
-  const toggleTocVisible = usePreferences((s) => s.toggleTocVisible);
+  const setTocVisible = usePreferences((s) => s.setTocVisible);
 
   useEffect(() => setMounted(true), []);
 
@@ -230,111 +218,83 @@ export default function SettingsWidget() {
             <span className="text-sm font-semibold text-zinc-800 dark:text-zinc-100">
               阅读偏好
             </span>
-            <button
+            <Button
+              size="icon-xs"
+              variant="ghost"
               onClick={() => setOpen(false)}
-              className="w-5 h-5 flex items-center justify-center rounded-full
-                text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+              className="size-6 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
               aria-label="关闭设置"
             >
-              <svg
-                width="10"
-                height="10"
-                viewBox="0 0 10 10"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              >
-                <path d="M1 1l8 8M9 1l-8 8" />
-              </svg>
-            </button>
+              <X className="size-3.5" />
+            </Button>
           </div>
 
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <span className="text-xs text-zinc-600 dark:text-zinc-300">主题</span>
-              <div className="flex items-center gap-1 rounded-full bg-zinc-100 dark:bg-zinc-800 p-0.5">
-                <button
-                  onClick={() => setTheme("system")}
-                  className={cn(
-                    "flex items-center justify-center w-7 h-7 rounded-full transition-all text-xs",
-                    theme === "system"
-                      ? "bg-white dark:bg-zinc-700 shadow-sm text-indigo-500 dark:text-indigo-400"
-                      : "text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
-                  )}
-                  aria-label="跟随系统"
-                >
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <rect x="2" y="3" width="20" height="14" rx="2" />
-                    <path d="M8 21h8m-4-4v4" />
-                  </svg>
-                </button>
-                <button
-                  onClick={() => setTheme("light")}
-                  className={cn(
-                    "flex items-center justify-center w-7 h-7 rounded-full transition-all text-xs",
-                    theme === "light"
-                      ? "bg-white dark:bg-zinc-700 shadow-sm text-amber-500"
-                      : "text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
-                  )}
-                  aria-label="浅色主题"
-                >
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <circle cx="12" cy="12" r="4" />
-                    <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
-                  </svg>
-                </button>
-                <button
-                  onClick={() => setTheme("dark")}
-                  className={cn(
-                    "flex items-center justify-center w-7 h-7 rounded-full transition-all text-xs",
-                    theme === "dark"
-                      ? "bg-zinc-700 shadow-sm text-blue-300"
-                      : "text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
-                  )}
-                  aria-label="深色主题"
-                >
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" />
-                  </svg>
-                </button>
-              </div>
+              <Segmented
+                size="sm"
+                aria-label="主题模式"
+                value={theme ?? "system"}
+                onChange={(nextTheme) => setTheme(nextTheme)}
+                className="p-0.5 bg-zinc-100 dark:bg-zinc-800 border-transparent shadow-none"
+                classes={{
+                  item: "size-7 px-0",
+                  indicator: "bg-white dark:bg-zinc-700 ring-0 shadow-sm"
+                }}
+                options={[
+                  {
+                    value: "system",
+                    "aria-label": "跟随系统",
+                    title: "跟随系统",
+                    label: (
+                      <Monitor
+                        className={cn(
+                          "size-3.5 transition-colors",
+                          (theme ?? "system") === "system" &&
+                            "text-indigo-500 dark:text-indigo-400"
+                        )}
+                      />
+                    )
+                  },
+                  {
+                    value: "light",
+                    "aria-label": "浅色主题",
+                    title: "浅色主题",
+                    label: (
+                      <Sun
+                        className={cn(
+                          "size-3.5 transition-colors",
+                          theme === "light" && "text-amber-500"
+                        )}
+                      />
+                    )
+                  },
+                  {
+                    value: "dark",
+                    "aria-label": "深色主题",
+                    title: "深色主题",
+                    label: (
+                      <Moon
+                        className={cn(
+                          "size-3.5 transition-colors",
+                          theme === "dark" && "text-sky-400"
+                        )}
+                      />
+                    )
+                  }
+                ]}
+              />
             </div>
 
             <ToggleRow
               label="目录面板"
               checked={tocVisible}
-              onChange={toggleTocVisible}
+              onChange={setTocVisible}
             />
           </div>
 
-          <div className="h-px bg-zinc-200/70 dark:bg-zinc-700/60" />
+          <Separator className="bg-zinc-200/70 dark:bg-zinc-700/60" />
 
           <div className="flex flex-col gap-3">
             <FontSizeStepper
@@ -355,13 +315,13 @@ export default function SettingsWidget() {
             <ToggleRow
               label="代码换行"
               checked={codeWrap}
-              onChange={toggleCodeWrap}
+              onChange={setCodeWrap}
             />
 
             <ToggleRow
               label="代码行号"
               checked={lineNumbers}
-              onChange={toggleLineNumbers}
+              onChange={setLineNumbers}
             />
           </div>
         </div>

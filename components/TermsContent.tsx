@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTheme } from "next-themes";
-import { Button, Kbd } from "@heliannuuthus/ui";
+import { Button, Kbd, Segmented } from "@heliannuuthus/ui";
 import {
   ArrowUpRight,
   BookOpen,
@@ -54,7 +54,9 @@ export default function TermsContent({
 }: TermsContentProps) {
   const searchParams = useSearchParams();
   const { resolvedTheme } = useTheme();
-  const isDark = resolvedTheme === "dark";
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const isDark = mounted && resolvedTheme === "dark";
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -294,7 +296,6 @@ export default function TermsContent({
             key={term.slug}
             term={term}
             accent={cat.meta.hex}
-            isDark={isDark}
           />
         ));
 
@@ -395,17 +396,18 @@ export default function TermsContent({
             className="w-full min-w-0 bg-transparent text-[13.5px] text-zinc-800 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none"
           />
           {query ? (
-            <button
-              type="button"
+            <Button
+              size="icon-xs"
+              variant="ghost"
               onClick={() => {
                 setQuery("");
                 searchInputRef.current?.focus();
               }}
               aria-label="清空搜索"
-              className="inline-flex items-center justify-center size-5 rounded-full text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] cursor-pointer shrink-0"
+              className="size-5 min-w-5 rounded-full text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 shrink-0"
             >
               <X className="size-3.5" />
-            </button>
+            </Button>
           ) : (
             <Kbd className="hidden sm:inline-flex text-[10.5px] opacity-65 shrink-0">
               /
@@ -484,68 +486,79 @@ export default function TermsContent({
                 </div>
 
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <div className="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-black/[0.04] dark:bg-white/[0.06]">
-                    {(
-                      [
-                        {
-                          key: "all",
-                          label: "全部",
-                          count: drawerFilterCounts.all
-                        },
-                        {
-                          key: "detailed",
-                          label: "详解",
-                          count: drawerFilterCounts.detailed
-                        },
-                        {
-                          key: "cited",
-                          label: "引用",
-                          count: drawerFilterCounts.cited
-                        }
-                      ] as const
-                    ).map((opt) => (
-                      <button
-                        key={opt.key}
-                        type="button"
-                        onClick={() => setQuickFilter(opt.key)}
-                        className={cn(
-                          "inline-flex items-center gap-1 px-2 py-0.5 rounded-[7px] text-[11.5px] transition-all cursor-pointer",
-                          quickFilter === opt.key
-                            ? "bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-medium shadow-2xs"
-                            : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200"
-                        )}
-                      >
-                        <span>{opt.label}</span>
-                        <span className="font-mono text-[10px] opacity-65 tabular-nums">
-                          {opt.count}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
+                  <Segmented
+                    size="sm"
+                    aria-label="词条筛选"
+                    value={quickFilter}
+                    onChange={(nextFilter) => setQuickFilter(nextFilter)}
+                    className="p-0.5 rounded-lg bg-black/[0.04] dark:bg-white/[0.06] border-transparent shadow-none"
+                    classes={{
+                      item: "h-6 px-2 rounded-[7px] text-[11.5px] gap-1",
+                      indicator:
+                        "rounded-[7px] bg-white dark:bg-zinc-800 ring-0 shadow-2xs"
+                    }}
+                    options={[
+                      {
+                        value: "all" as const,
+                        label: (
+                          <>
+                            <span>全部</span>
+                            <span className="font-mono text-[10px] opacity-65 tabular-nums">
+                              {drawerFilterCounts.all}
+                            </span>
+                          </>
+                        )
+                      },
+                      {
+                        value: "detailed" as const,
+                        label: (
+                          <>
+                            <span>详解</span>
+                            <span className="font-mono text-[10px] opacity-65 tabular-nums">
+                              {drawerFilterCounts.detailed}
+                            </span>
+                          </>
+                        )
+                      },
+                      {
+                        value: "cited" as const,
+                        label: (
+                          <>
+                            <span>引用</span>
+                            <span className="font-mono text-[10px] opacity-65 tabular-nums">
+                              {drawerFilterCounts.cited}
+                            </span>
+                          </>
+                        )
+                      }
+                    ]}
+                  />
 
-                  <button
-                    type="button"
+                  <Button
+                    size="xs"
+                    variant="ghost"
                     onClick={() =>
                       setSortMode((s) =>
                         s === "default" ? "alpha" : "default"
                       )
                     }
-                    className="px-2 py-1 rounded-lg bg-black/[0.04] dark:bg-white/[0.06] text-[11.5px] font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors cursor-pointer"
+                    className="h-7 px-2 rounded-lg bg-black/[0.04] dark:bg-white/[0.06] text-[11.5px] font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
                   >
                     {sortMode === "alpha" ? "A–Z" : "推荐"}
-                  </button>
+                  </Button>
 
-                  <button
-                    type="button"
+                  <Button
+                    size="icon-xs"
+                    variant="ghost"
                     onClick={() => {
                       setOpenCategory(null);
                       if (!openCategory && query) setQuery("");
                     }}
                     aria-label="收起预览"
-                    className="inline-flex items-center justify-center size-7 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
+                    className="size-7 min-w-7 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
                   >
                     <X className="size-3.5" />
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -742,20 +755,13 @@ function FolderFrontInfo({
 
 function MiniTermPaper({
   term,
-  accent,
-  isDark
+  accent
 }: {
   term: TermSummary;
   accent: string;
-  isDark: boolean;
 }) {
   return (
-    <div
-      className={cn(
-        "h-full w-full flex flex-col justify-between p-2.5 box-border text-left",
-        isDark ? "text-zinc-100" : "text-zinc-900"
-      )}
-    >
+    <div className="h-full w-full flex flex-col justify-between p-2.5 box-border text-left text-zinc-900 dark:text-zinc-100">
       <div className="flex flex-col gap-1 min-h-0">
         <div
           className="h-[2px] w-6 rounded-full mb-0.5"
@@ -768,12 +774,7 @@ function MiniTermPaper({
           #{term.slug}
         </span>
         {term.plainDefinition && (
-          <p
-            className={cn(
-              "mt-0.5 text-[8.5px] leading-[1.4] line-clamp-4",
-              isDark ? "text-zinc-400" : "text-zinc-500"
-            )}
-          >
+          <p className="mt-0.5 text-[8.5px] leading-[1.4] line-clamp-4 text-zinc-500 dark:text-zinc-400">
             {term.plainDefinition}
           </p>
         )}

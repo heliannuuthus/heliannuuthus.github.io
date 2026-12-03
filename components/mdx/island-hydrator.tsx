@@ -135,13 +135,19 @@ function collectIslandPortals(container: HTMLElement): PortalDescriptor[] {
     if (pre.dataset.codeHydrated === "true") return;
     pre.dataset.codeHydrated = "true";
     const language = pre.dataset.language || undefined;
+    const figure = pre.closest<HTMLElement>("[data-rehype-pretty-code-figure]");
+    const titleEl = figure?.querySelector<HTMLElement>(
+      ":scope > [data-rehype-pretty-code-title]"
+    );
+    const title = titleEl?.textContent?.trim() || undefined;
+    titleEl?.remove();
     const host = document.createElement("div");
     pre.replaceWith(host);
 
     portals.push({
       key: nextKey("code"),
       host,
-      element: <CodeBlock preNode={pre} language={language} />
+      element: <CodeBlock preNode={pre} language={language} title={title} />
     });
   });
 
