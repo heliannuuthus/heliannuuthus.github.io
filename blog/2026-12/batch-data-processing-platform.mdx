@@ -1,0 +1,60 @@
+---
+slug: batch-data-processing-platform
+title: 大规模离线数据处理平台的架构设计与工程实践
+date: 2026-12-02
+authors: [heliannuuthus]
+tags: [Web Backend, Cloud, AI]
+description: 从 0 到 1 复盘大规模离线数据生产与 AI 批推理调度平台的建设：领域建模、PG/Redis 双存储协作、任务派发策略与根节点水位背压、租约与提交围栏、Outbox 事件驱动 DAG、K8s WorkerPool 优雅排空方案与双轨观测口径。
+---
+
+当 AI 离线生产从「跑通几个单机脚本」演进到「异构 GPU 卡池每天消化数万条多阶段数据切片」，复杂度会迅速从算法代码转移到工程底座：多阶段 DAG 怎么推进、快慢卡池怎么背压、跑半小时的长任务怎么防重入和防写脏、算力波谷怎么缩容才不砍断任务、看板数字怎么保证不打架。
+
+这篇笔记从真实系统实现和演进过程里抽取核心设计，拆成七个模块按「问题 → 权衡取舍 → 协议与图解」展开。
+
+<!--truncate-->
+
+import BackgroundAndGoals from "./_partials/batch-data-processing-platform/01-background-and-goals.mdx";
+import DomainModelAndArchitecture from "./_partials/batch-data-processing-platform/02-domain-model-and-architecture.mdx";
+import SchedulingAndBackpressure from "./_partials/batch-data-processing-platform/03-scheduling-and-backpressure.mdx";
+import TaskRuntimeAndArtifacts from "./_partials/batch-data-processing-platform/04-task-runtime-and-artifacts.mdx";
+import EventsDagAndRecovery from "./_partials/batch-data-processing-platform/05-events-dag-and-recovery.mdx";
+import WorkerpoolAndGracefulDrain from "./_partials/batch-data-processing-platform/06-workerpool-and-graceful-drain.mdx";
+import StatsAndObservability from "./_partials/batch-data-processing-platform/07-stats-and-observability.mdx";
+
+<BackgroundAndGoals />
+
+---
+
+<DomainModelAndArchitecture />
+
+---
+
+<SchedulingAndBackpressure />
+
+---
+
+<TaskRuntimeAndArtifacts />
+
+---
+
+<EventsDagAndRecovery />
+
+---
+
+<WorkerpoolAndGracefulDrain />
+
+---
+
+<StatsAndObservability />
+
+---
+
+## 八、收尾
+
+整套底座翻到底，用到的技术栈一点都不花哨——PostgreSQL、Redis、Python、Go、Kubernetes、Prometheus/Grafana/Loki。真正拉开系统稳定性差距的，是在每一处边界交汇点上把语义抠死：
+
+- **模型边界**：八大领域对象正交拆解，四层配置创建瞬间冻结；
+- **调度边界**：两阶段有界选数 + 成批尾批门槛 + 根节点水位补货与整体根物化；
+- **执行边界**：运行租约与固定提交期限分离、SDK 钩子与产物层解耦、路径锁与执行权围栏互补；
+- **一致边界**：PG Outbox + Redis Stream 轻身份投递、版本与取消围栏、跨路径统一锁序、有界 `Operation Executor`；
+- **算力与观测边界**：三层排空协议应对长任务缩容，业务小表与时序通道分轨杜绝指标打架。
