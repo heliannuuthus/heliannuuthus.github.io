@@ -52,34 +52,39 @@ export default function ExternalLink({
       }}
       trigger={trigger}
       content={
-        <div className="w-72 overflow-hidden">
-          <div className="relative h-36 bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
-            {!thumbError ? (
-              <>
-                {!thumbLoaded && (
-                  <div className="absolute inset-0 animate-pulse bg-gradient-to-r from-zinc-200 via-zinc-100 to-zinc-200 dark:from-zinc-800 dark:via-zinc-700 dark:to-zinc-800" />
-                )}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={thumbnailUrl(href)}
-                  alt=""
-                  className={`w-full h-full object-cover object-top transition-opacity duration-300 ${thumbLoaded ? "opacity-100" : "opacity-0"}`}
-                  onLoad={() => setThumbLoaded(true)}
-                  onError={() => setThumbError(true)}
-                  loading="lazy"
-                />
-              </>
-            ) : (
-              <div className="flex items-center justify-center h-full text-zinc-300 dark:text-zinc-600">
-                <Globe className="w-10 h-10" />
-              </div>
-            )}
-          </div>
+        <a
+          href={goHref}
+          target="_blank"
+          rel="nofollow noopener noreferrer"
+          className="group block w-72 overflow-hidden hover:bg-zinc-100/60 dark:hover:bg-zinc-800/50 transition-colors outline-none"
+        >
+          {!thumbError && (
+            <div className="relative aspect-video w-full bg-zinc-100 dark:bg-zinc-800/80 overflow-hidden border-b border-black/[0.05] dark:border-white/[0.06]">
+              {!thumbLoaded && (
+                <div className="absolute inset-0 animate-pulse bg-gradient-to-r from-zinc-200/80 via-zinc-100 to-zinc-200/80 dark:from-zinc-800 dark:via-zinc-700/70 dark:to-zinc-800" />
+              )}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={thumbnailUrl(href)}
+                alt=""
+                referrerPolicy="no-referrer"
+                className={`w-full h-full object-cover object-top transition-opacity duration-300 ${thumbLoaded ? "opacity-100" : "opacity-0"}`}
+                onLoad={(e) => {
+                  if (e.currentTarget.naturalWidth < 32) {
+                    setThumbError(true);
+                    return;
+                  }
+                  setThumbLoaded(true);
+                }}
+                onError={() => setThumbError(true)}
+              />
+            </div>
+          )}
 
-          <div className="px-4 py-3 flex flex-col gap-2">
-            <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3 px-3.5 py-2.5">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-800/90 ring-1 ring-black/[0.04] dark:ring-white/[0.06]">
               {faviconError ? (
-                <Globe className="w-4 h-4 text-zinc-400 shrink-0" />
+                <Globe className="size-4 text-zinc-400" />
               ) : (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
@@ -87,23 +92,29 @@ export default function ExternalLink({
                   alt=""
                   width={16}
                   height={16}
-                  className="rounded-sm shrink-0"
+                  className="size-4 rounded-xs object-contain"
                   onError={() => setFaviconError(true)}
                 />
               )}
-              <span className="text-[13px] font-semibold text-zinc-800 dark:text-zinc-100 truncate">
-                {domain}
-              </span>
             </div>
 
-            <p
-              className="text-[11px] leading-relaxed text-zinc-400 dark:text-zinc-500 break-all"
-              title={href}
-            >
-              {displayUrl}
-            </p>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[13px] font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+                  {domain}
+                </span>
+                <ArrowUpRight className="size-3.5 shrink-0 text-zinc-400 group-hover:text-sky-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+              </div>
+
+              <p
+                className="font-mono text-[11px] leading-snug text-zinc-400 dark:text-zinc-500 truncate mt-0.5"
+                title={href}
+              >
+                {displayUrl}
+              </p>
+            </div>
           </div>
-        </div>
+        </a>
       }
     />
   );

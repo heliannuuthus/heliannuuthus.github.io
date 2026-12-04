@@ -1,39 +1,28 @@
-import { getAllTerms, getTermCategories, getCategoryLabels } from "@/lib/terms";
+import { Suspense } from "react";
+import {
+  getCategoryLabels,
+  getTermCategories,
+  getTermSummaries
+} from "@/lib/terms";
 import { buildCategoryMeta } from "@/lib/category-meta";
-import { compileToHtml } from "@/lib/compile-mdx";
 import TermsContent from "@/components/TermsContent";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Terminology"
+  title: "Terminology",
+  description: "技术术语与核心概念索引，按领域与字母检索并与博客文章双向关联。"
 };
 
-async function renderBlock(markdown: string, src: string): Promise<string | undefined> {
-  try {
-    return await compileToHtml(markdown, { source: src, stripTruncate: false });
-  } catch (e) {
-    console.warn(`\x1b[33m⚠ [term]\x1b[0m Failed to compile content — ${src}`, e);
-    return undefined;
-  }
-}
-
-export default async function TermsPage() {
-  const terms = getAllTerms();
-
-  const rendered: Record<string, { definition?: string; content?: string }> = {};
-
-  await Promise.all(
-    terms.map(async (term) => {
-      const src = `terminologies/${term.category}#${term.slug}`;
-      const [definition, content] = await Promise.all([
-        term.definition ? renderBlock(term.definition, src) : undefined,
-        term.content ? renderBlock(term.content, src) : undefined,
-      ]);
-      rendered[term.slug] = { definition, content };
-    })
+export default function TermsPage() {
+  const terms = getTermSummaries();
+  const categoryMeta = buildCategoryMeta(
+    getTermCategories(),
+    getCategoryLabels()
   );
 
-  const categoryMeta = buildCategoryMeta(getTermCategories(), getCategoryLabels());
-
-  return <TermsContent terms={terms} rendered={rendered} categoryMeta={categoryMeta} />;
+  return (
+    <Suspense>
+      <TermsContent terms={terms} categoryMeta={categoryMeta} />
+    </Suspense>
+  );
 }

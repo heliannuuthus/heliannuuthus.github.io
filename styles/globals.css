@@ -13,7 +13,8 @@
 @import "./components/SplitText.css";
 @import "./components/SpotlightCard.css";
 @import "./components/TermContent.css";
-@import "./components/TermsGalaxy.css";
+@import "./components/Folder.css";
+@import "./components/PaperCrumple.css";
 @import "./components/TiltedCard.css";
 
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
@@ -139,6 +140,7 @@
 
 html {
   overflow-y: auto;
+  overflow-x: clip;
   scrollbar-width: none;
 }
 

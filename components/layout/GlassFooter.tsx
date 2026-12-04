@@ -6,6 +6,7 @@ import dayjs from "@/lib/dayjs";
 import ShinyText from "@/components/ShinyText";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const mottos = [
@@ -20,6 +21,7 @@ const mottos = [
 ];
 
 export default function GlassFooter() {
+  const pathname = usePathname();
   const [mottoIndex, setMottoIndex] = useState(0);
   const [isFading, setIsFading] = useState(false);
   const [showTopBtn, setShowTopBtn] = useState(false);
@@ -64,6 +66,8 @@ export default function GlassFooter() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
+  if (pathname === "/terms") return null;
+
   return (
     <footer ref={footerRef} className="w-full mt-auto">
       <div className="surface rounded-t-[24px] overflow-hidden relative">
@@ -94,7 +98,7 @@ export default function GlassFooter() {
                   alt="heliannuuthus"
                   width={64}
                   height={64}
-                  className="rounded-2xl object-contain transition-all duration-700 ease-[cubic-bezier(.23,1,.32,1)] group-hover:scale-105"
+                  className="size-16 rounded-2xl object-contain transition-all duration-700 ease-[cubic-bezier(.23,1,.32,1)] group-hover:scale-105"
                 />
                 <div className="absolute -inset-1.5 rounded-full bg-emerald-500/0 group-hover:bg-emerald-500/8 transition-colors duration-500" />
               </div>

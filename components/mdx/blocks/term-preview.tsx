@@ -1,7 +1,7 @@
 "use client";
 
 import { Popover } from "@heliannuuthus/ui";
-import { BookOpen, SquarePen } from "lucide-react";
+import { ArrowUpRight, BookOpen } from "lucide-react";
 import Link from "next/link";
 
 interface TermPreviewProps {
@@ -18,13 +18,14 @@ export default function TermPreview({
   children
 }: TermPreviewProps) {
   const preview = title || definition;
+  const href = `/terms/${encodeURIComponent(slug)}`;
 
   const textClassName =
     "text-emerald-600 dark:text-emerald-400 border-b border-dotted border-emerald-400/50 hover:border-emerald-400 transition-colors cursor-pointer";
 
   if (!preview) {
     return (
-      <Link href={`/terms#${slug}`} className={`inline ${textClassName}`}>
+      <Link href={href} className={`inline ${textClassName}`}>
         {children}
       </Link>
     );
@@ -54,8 +55,8 @@ export default function TermPreview({
             <h4 className="text-[15px] font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
               {title || slug}
             </h4>
-            <p className="text-[10px] font-medium tracking-widest uppercase text-zinc-400 dark:text-zinc-500 mt-0.5">
-              {slug}
+            <p className="font-mono text-[10.5px] font-medium tracking-wider text-zinc-400 dark:text-zinc-500 mt-0.5">
+              #{slug}
             </p>
             {definition && (
               <p className="mt-3 text-[13px] leading-[1.65] text-zinc-600 dark:text-zinc-300">
@@ -63,24 +64,17 @@ export default function TermPreview({
               </p>
             )}
           </div>
-          <div className="flex items-center border-t border-zinc-200/70 dark:border-zinc-800">
+          <div className="border-t border-zinc-200/70 dark:border-zinc-800">
             <Link
-              href={`/terms#${encodeURIComponent(slug)}`}
-              className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 text-[12px] font-medium text-emerald-600 dark:text-emerald-400 hover:bg-zinc-100/80 dark:hover:bg-zinc-800/60 transition-colors"
+              href={href}
+              className="flex items-center justify-between px-5 py-2.5 text-[12px] font-medium text-emerald-600 dark:text-emerald-400 hover:bg-zinc-100/80 dark:hover:bg-zinc-800/60 transition-colors"
             >
-              <BookOpen className="w-3.5 h-3.5" />
-              在词典中查看
+              <span className="inline-flex items-center gap-1.5">
+                <BookOpen className="w-3.5 h-3.5" />
+                在词典中查看详情
+              </span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
-            <span className="w-px h-5 bg-zinc-200/70 dark:bg-zinc-800" />
-            <a
-              href="https://github.com/heliannuuthus/heliannuuthus.github.io/edit/main/terminologies"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 text-[12px] font-medium text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100/80 dark:hover:bg-zinc-800/60 transition-colors"
-            >
-              <SquarePen className="w-3.5 h-3.5" />
-              编辑词条
-            </a>
           </div>
         </div>
       }
