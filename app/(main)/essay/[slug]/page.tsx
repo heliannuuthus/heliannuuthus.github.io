@@ -37,7 +37,10 @@ export default async function EssayDetailPage({ params }: Props) {
   const dateStr = d.format("YYYY年M月D日");
   const weekday = d.format("dddd");
 
-  const html = await compileToHtml(entry.content, { source: `essay/${slug}` });
+  const html = await compileToHtml(entry.content, {
+    source: entry.filePath,
+    stripTruncate: false,
+  });
 
   return (
     <article className="flex flex-col gap-8 max-w-3xl mx-auto">

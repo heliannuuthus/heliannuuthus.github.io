@@ -3,7 +3,6 @@ import fs from "fs";
 import matter from "gray-matter";
 import yaml from "js-yaml";
 import path from "path";
-import { cleanMarkdownBody, getMarkdownImports, inlineMarkdownImports } from "@heliannuuthus/unified/source";
 import { stripMarkdown } from "./strip-markdown.mjs";
 
 const ROOT = path.join(/* turbopackIgnore: true */ process.cwd());
@@ -57,20 +56,6 @@ const extractExcerpt = (content: string): string | undefined => {
   return plain || undefined;
 };
 
-const resolvePartialImports = (content: string, filePath: string): string => {
-  const fileDir = path.dirname(filePath);
-
-  const imports = new Map<string, string>();
-  for (const [, name, relPath] of getMarkdownImports(content)) {
-    const absPath = path.resolve(fileDir, relPath);
-    if (fs.existsSync(absPath)) {
-      const { content: partial } = matter(fs.readFileSync(absPath, "utf-8"));
-      imports.set(name, resolvePartialImports(partial, absPath));
-    }
-  }
-
-  return inlineMarkdownImports(content, imports);
-};
 
 const getPostsFromDir = (dir: string): PostMeta[] => {
   const contentDir = path.join(ROOT, dir);
@@ -130,11 +115,15 @@ export interface EssayEntry {
   content: string;
 }
 
-export const getEssayEntries = (): EssayEntry[] => {
+interface InternalEssayEntry extends EssayEntry {
+  filePath: string;
+}
+
+const readEssayEntries = (): InternalEssayEntry[] => {
   const essayDir = path.join(ROOT, "essay");
   if (!fs.existsSync(essayDir)) return [];
 
-  const entries: EssayEntry[] = [];
+  const entries: InternalEssayEntry[] = [];
 
   for (const dir of fs.readdirSync(essayDir, { withFileTypes: true })) {
     if (!dir.isDirectory()) continue;
@@ -154,12 +143,9 @@ export const getEssayEntries = (): EssayEntry[] => {
       const date = `${yearMonth}-${day}`;
       const slug = date.replace(/-/g, "");
       const fullPath = path.join(monthDir, file.name);
-      const content = cleanMarkdownBody(resolvePartialImports(
-        fs.readFileSync(fullPath, "utf-8"),
-        fullPath
-      ));
+      const { content } = matter(fs.readFileSync(fullPath, "utf-8"));
 
-      entries.push({ slug, date, content });
+      entries.push({ slug, date, content, filePath: fullPath });
     }
   }
 
@@ -168,9 +154,16 @@ export const getEssayEntries = (): EssayEntry[] => {
   );
 };
 
-export const getEssayBySlug = (slug: string): { date: string; content: string } | null => {
-  const entry = getEssayEntries().find((e) => e.slug === slug);
-  return entry ? { date: entry.date, content: entry.content } : null;
+export const getEssayEntries = (): EssayEntry[] =>
+  readEssayEntries().map(({ slug, date, content }) => ({ slug, date, content }));
+
+export const getEssayBySlug = (
+  slug: string
+): { date: string; content: string; filePath: string } | null => {
+  const entry = readEssayEntries().find((e) => e.slug === slug);
+  return entry
+    ? { date: entry.date, content: entry.content, filePath: entry.filePath }
+    : null;
 };
 
 export const getAllEssaySlugs = (): string[] =>
@@ -193,7 +186,7 @@ export const getTags = (): Record<string, TagInfo> => {
 export const getPostBySlug = (
   dir: string,
   slug: string
-): { meta: PostMeta; content: string } | null => {
+): { meta: PostMeta; content: string; filePath: string } | null => {
   const contentDir = path.join(ROOT, dir);
   if (!fs.existsSync(contentDir)) return null;
 
@@ -225,8 +218,6 @@ export const getPostBySlug = (
     ? dayjs(data.date as string | Date).format("YYYY-MM-DD")
     : extractDate(path.relative(ROOT, filePath));
 
-  const cleanContent = cleanMarkdownBody(resolvePartialImports(content, filePath));
-
   const postSlug =
     data.slug || path.basename(filePath).replace(/\.mdx?$/, "");
 
@@ -243,7 +234,8 @@ export const getPostBySlug = (
       unlisted: !!data.unlisted,
       draft: !!data.draft
     },
-    content: cleanContent
+    content,
+    filePath
   };
 };
 

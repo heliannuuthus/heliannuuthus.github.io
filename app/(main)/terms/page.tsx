@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 async function renderBlock(markdown: string, src: string): Promise<string | undefined> {
   try {
-    return await compileToHtml(markdown, { source: src });
+    return await compileToHtml(markdown, { source: src, stripTruncate: false });
   } catch (e) {
     console.warn(`\x1b[33m⚠ [term]\x1b[0m Failed to compile content — ${src}`, e);
     return undefined;
