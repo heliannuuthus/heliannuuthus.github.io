@@ -1,6 +1,5 @@
 import { getAllSlugs, getPostBySlug, getAuthors } from "@/lib/content";
-import { extractToc } from "@/lib/toc";
-import { compileToHtml } from "@/lib/compile-mdx";
+import { compileMarkdown } from "@/lib/compile-mdx";
 import TableOfContents from "@/components/Toc";
 import ArticleHeader from "@/components/ArticleHeader";
 import ProseWrapper from "@/components/ProseWrapper";
@@ -32,16 +31,15 @@ export default async function BlogPostPage({ params }: Props) {
   if (!post) notFound();
 
   const authors = getAuthors();
-  const toc = extractToc(post.content);
+  const { html, toc } = await compileMarkdown(post.content, {
+    source: post.filePath,
+  });
 
-  const plainText = post.content
-    .replace(/```[\s\S]*?```/g, "")
+  const plainText = html
+    .replace(/<pre[\s\S]*?<\/pre>/g, "")
     .replace(/<[^>]+>/g, "")
-    .replace(/[#*_~`>|[\]()-]/g, "")
     .replace(/\s+/g, "");
   const readingTime = Math.max(1, Math.ceil(plainText.length / 400));
-
-  const html = await compileToHtml(post.content, { source: `blog/${slug}` });
 
   return (
     <div className="flex gap-8">

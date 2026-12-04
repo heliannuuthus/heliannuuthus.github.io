@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { Button } from "@heliannuuthus/ui";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
-import type { TocItem } from "@/lib/toc";
+import type { TocItem } from "@heliannuuthus/unified/rehype-toc";
 import { usePreferences } from "@/lib/preferences";
 
 interface TableOfContentsProps {
