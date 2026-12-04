@@ -15,7 +15,7 @@ import ProseWrapper from "@/components/ProseWrapper";
 import TableOfContents from "@/components/Toc";
 import { buildCategoryMeta } from "@/lib/category-meta";
 import { cn } from "@/lib/cn";
-import { compileToHtml } from "@/lib/compile-mdx";
+import { compileMarkdown, compileToHtml, type CompiledMarkdown } from "@/lib/compile-mdx";
 import dayjs from "@/lib/dayjs";
 import {
   getAllTermSlugs,
@@ -26,7 +26,6 @@ import {
   getTermBySlug,
   getTermCategories
 } from "@/lib/terms";
-import { extractToc } from "@/lib/toc";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -40,7 +39,22 @@ async function renderBlock(
   src: string
 ): Promise<string | undefined> {
   try {
-    return await compileToHtml(markdown, { source: src });
+    return await compileToHtml(markdown, { source: src, stripTruncate: false });
+  } catch (e) {
+    console.warn(
+      `\x1b[33m⚠ [term]\x1b[0m Failed to compile content — ${src}`,
+      e
+    );
+    return undefined;
+  }
+}
+
+async function renderContent(
+  markdown: string,
+  src: string
+): Promise<CompiledMarkdown | undefined> {
+  try {
+    return await compileMarkdown(markdown, { source: src, stripTruncate: false });
   } catch (e) {
     console.warn(
       `\x1b[33m⚠ [term]\x1b[0m Failed to compile content — ${src}`,
@@ -80,12 +94,12 @@ export default async function TermDetailPage({ params }: Props) {
   };
 
   const src = `terminologies/${term.sourceFile}#${term.slug}`;
-  const [definitionHtml, contentHtml] = await Promise.all([
+  const [definitionHtml, compiledContent] = await Promise.all([
     term.definition ? renderBlock(term.definition, src) : undefined,
-    term.content ? renderBlock(term.content, src) : undefined
+    term.content ? renderContent(term.content, src) : undefined
   ]);
-
-  const toc = term.content ? extractToc(term.content) : [];
+  const contentHtml = compiledContent?.html;
+  const toc = compiledContent?.toc ?? [];
   const backlinks = getTermBacklinks()[term.slug] ?? [];
   const { linked, siblings } = getRelatedTerms(term.slug);
   const { prev, next } = getDomainNeighbors(term.slug);

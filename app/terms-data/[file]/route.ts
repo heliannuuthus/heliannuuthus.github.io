@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { compileToHtml } from "@/lib/compile-mdx";
+import { compileMarkdown, compileToHtml, type CompiledMarkdown } from "@/lib/compile-mdx";
 import {
   getAllTermSlugs,
   getDomainNeighbors,
@@ -7,7 +7,6 @@ import {
   getTermBacklinks,
   getTermBySlug
 } from "@/lib/terms";
-import { extractToc } from "@/lib/toc";
 
 export const dynamic = "force-static";
 
@@ -20,7 +19,22 @@ async function renderBlock(
   src: string
 ): Promise<string | undefined> {
   try {
-    return await compileToHtml(markdown, { source: src });
+    return await compileToHtml(markdown, { source: src, stripTruncate: false });
+  } catch (e) {
+    console.warn(
+      `\x1b[33m⚠ [term-json]\x1b[0m Failed to compile content — ${src}`,
+      e
+    );
+    return undefined;
+  }
+}
+
+async function renderContent(
+  markdown: string,
+  src: string
+): Promise<CompiledMarkdown | undefined> {
+  try {
+    return await compileMarkdown(markdown, { source: src, stripTruncate: false });
   } catch (e) {
     console.warn(
       `\x1b[33m⚠ [term-json]\x1b[0m Failed to compile content — ${src}`,
@@ -42,12 +56,12 @@ export async function GET(
   }
 
   const src = `terminologies/${term.sourceFile}#${term.slug}`;
-  const [definitionHtml, contentHtml] = await Promise.all([
+  const [definitionHtml, compiledContent] = await Promise.all([
     term.definition ? renderBlock(term.definition, src) : undefined,
-    term.content ? renderBlock(term.content, src) : undefined
+    term.content ? renderContent(term.content, src) : undefined
   ]);
-
-  const toc = term.content ? extractToc(term.content) : [];
+  const contentHtml = compiledContent?.html;
+  const toc = compiledContent?.toc ?? [];
   const backlinks = getTermBacklinks()[term.slug] ?? [];
   const { linked, siblings } = getRelatedTerms(term.slug);
   const { prev, next } = getDomainNeighbors(term.slug);
